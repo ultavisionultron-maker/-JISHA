@@ -2,6 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+// ---- Auto update: runs the newest downloaded copy, works offline ----
+(() => {
+  const APP_VERSION = 3; // add 1 to this number for every new update
+  const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
+  const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
+  const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
+  const store = localStorage;
+  try {
+    const running = window.lagnamRunning || APP_VERSION;
+    if (!window.lagnamRunning) {
+      const saved = store.getItem(HTML);
+      if (saved && ver(saved) > APP_VERSION) {
+        if (store.getItem(TRY)) { // it failed to start last time: drop it
+          store.setItem(BAD, ver(saved)); store.removeItem(HTML); store.removeItem(TRY);
+        } else {
+          store.setItem(TRY, "1");
+          // hide the built-in page (as plain text, so none of it runs), then load the saved one
+          addEventListener("DOMContentLoaded", () => setTimeout(() => {
+            window.lagnamRunning = ver(saved);
+            document.open(); document.write(saved); document.close();
+          }));
+          document.write('<plaintext style="display:none">');
+          return;
+        }
+      }
+    }
+    addEventListener("load", () => store.removeItem(TRY));
+    setTimeout(() => store.removeItem(TRY), 4000);
+    const check = () => fetch(URL, { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+      const v = ver(t);
+      if (v > running && v !== Number(store.getItem(BAD)) && t.trim().endsWith("</html>")) store.setItem(HTML, t);
+    }).catch(() => {});
+    check();
+    addEventListener("online", check);
+  } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>തത്സമയ ലഗ്നം JISHA</title>
 <style>
@@ -121,6 +159,7 @@ document.getElementById("keyBtn").onclick = () => {
   <button id="refresh"></button>
   <button id="btn">Start sound</button>
   <p id="status">Keep the screen open to hear the beeps.</p>
+  <p style="color:#7CFC9A;font-weight:700">✅ Update 3</p>
   <p><button id="alertBtn" hidden></button></p>
   <p id="alertMsg"></p>
   <p><button id="gpsBtn">📍 എന്റെ സ്ഥലം / Use my location</button></p>
