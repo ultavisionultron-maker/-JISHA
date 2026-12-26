@@ -6,7 +6,7 @@
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
   const APP_VERSION = 6; // add 1 to this number for every new update
-  const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
+  const URL = "https://ultavisionultron-maker.github.io/-JISHA/noarrows.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
   const store = localStorage;
@@ -106,6 +106,7 @@
   #arrows button { width: 40px; height: 48px; margin: 0; padding: 0; border-radius: 12px; font-size: 1.4rem; line-height: 1; }
   header#appName { right: 96px; left: 62px; font-size: 1rem; }
   body { padding-bottom: 80px; }
+  #arrows { display: none !important; }
 </style>
 </head>
 <body>
