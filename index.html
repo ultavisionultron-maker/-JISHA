@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 29; // add 1 to this number for every new update
+  const APP_VERSION = 33; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -128,6 +128,50 @@
   #table { width: 100%; font-size: 0.85rem; overflow-wrap: anywhere; }
   #table th, #table td { padding-left: 2px; padding-right: 2px; }
   body { padding-bottom: 80px; }
+  /* Shiva temple doors before the start screen */
+  #doors { position: fixed; inset: 0; z-index: 45; overflow: hidden; background: #14100c; animation: doorsGone .8s ease-in 5.4s forwards; }
+  #doors .scene { position: absolute; inset: 0; transform-origin: 50% 52%; animation: doorWalk 2.4s ease-in 3.8s forwards; }
+  #doors .stone { position: absolute; inset: 0; background:
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(0,0,0,.55) 46px 49px, rgba(255,255,255,.08) 49px 51px),
+    linear-gradient(90deg, #3d352d, #6d6154 9%, #4a4138 14%, #4a4138 86%, #6d6154 91%, #3d352d); }
+  #doors .lintel { position: absolute; left: 0; right: 0; top: 0; height: 17%; display: flex; align-items: center; justify-content: center; }
+  #doors .lintel svg { height: 82%; filter: drop-shadow(0 4px 3px #000); }
+  #doors .way { position: absolute; left: 9%; right: 9%; top: 17%; bottom: 8%; perspective: 650px; box-shadow: 0 0 0 6px #b98a12, 0 0 0 10px #5a3d00, 0 0 0 16px #8d7c68; }
+  #doors .step { position: absolute; left: 3%; right: 3%; bottom: 0; height: 8%; background: linear-gradient(#9a8a76 0 18%, #5d5247 18% 55%, #7d6f5f 55% 68%, #3d352d 68%); }
+  #doors .glow { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 48%, #fff 0, #fff6c2 16%, #ffc83d 42%, #7a4300 78%, #1a0d00 100%); animation: doorLight 3.6s ease-out .8s both; }
+  #doors .glow i { position: absolute; width: 220vmax; height: 220vmax; border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255,255,255,.55) 0 4deg, transparent 4deg 15deg);
+    -webkit-mask: radial-gradient(circle, #000 0, transparent 50%); mask: radial-gradient(circle, #000 0, transparent 50%);
+    animation: doorRays 6.2s linear both; }
+  #doors .glow svg { position: relative; width: 66%; margin-top: 12%; filter: drop-shadow(0 0 18px #fff) drop-shadow(0 0 36px #ffc83d); }
+  #doors .leaf { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; animation: 3s cubic-bezier(.4,.1,.6,.9) .8s forwards; }
+  #doors .face { position: absolute; inset: 0; box-sizing: border-box; padding: 10px 8px; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(105deg, #7a5606, #d9a81c 30%, #ffe993 48%, #c8960f 66%, #7a5606);
+    border: 6px solid; border-color: #ffe9a0 #7a5606 #4a3200 #e8c14a; }
+  #doors .panel { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; border: 10px solid; border-radius: 6px;
+    border-color: #fff0ad #8a6208 #5a3d00 #e5bc3f; background: linear-gradient(135deg, #b98a12, #f3ce55 45%, #a87b0c);
+    box-shadow: 0 10px 14px rgba(0,0,0,.65), 0 0 0 3px #6b4a06, inset 0 5px 14px rgba(0,0,0,.6), inset 0 -3px 8px rgba(255,240,170,.5); }
+  #doors .panel.big { flex: 2.3; }
+  #doors .panel svg { width: 92%; height: 94%; filter: drop-shadow(4px 6px 3px rgba(45,25,0,.75)) drop-shadow(-1px -1px 0 rgba(255,245,190,.8)); }
+  #doors .garland { position: absolute; left: 6%; right: 6%; top: calc(17% - 14px); pointer-events: none; }
+  #doors .garland svg { display: block; width: 100%; filter: drop-shadow(0 6px 4px rgba(0,0,0,.6)); }
+  #doors .panel::before, #doors .panel::after { content: ""; position: absolute; left: 7px; width: 13px; height: 13px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6c4, #b98a12 55%, #4a3200); box-shadow: 0 3px 4px rgba(0,0,0,.6); }
+  #doors .panel::before { top: 7px; } #doors .panel::after { bottom: 7px; }
+  #doors .edge { position: absolute; top: 0; bottom: 0; width: 42px; background: repeating-linear-gradient(0deg, #6b4a06 0 30px, #b98a12 30px 34px), #6b4a06; box-shadow: inset 0 0 14px #2a1b00; }
+  #doors .left { left: 0; transform-origin: left center; animation-name: doorLeft; }
+  #doors .right { right: 0; transform-origin: right center; animation-name: doorRight; }
+  #doors .left .edge { left: 100%; transform-origin: left; transform: rotateY(90deg); }
+  #doors .right .edge { right: 100%; transform-origin: right; transform: rotateY(-90deg); }
+  #doors .shade { position: absolute; inset: 0; background: #000; opacity: 0; animation: doorShade 3s ease-in .8s forwards; }
+  @keyframes doorLeft { to { transform: rotateY(-82deg); } }
+  @keyframes doorRight { to { transform: rotateY(82deg); } }
+  @keyframes doorShade { to { opacity: .35; } }
+  @keyframes doorLight { from { filter: brightness(.5); } to { filter: brightness(1.2); } }
+  @keyframes doorRays { from { transform: rotate(0) scale(.6); } to { transform: rotate(38deg) scale(1.15); } }
+  @keyframes doorWalk { to { transform: scale(1.35); } }
+  @keyframes doorsGone { to { opacity: 0; visibility: hidden; } }
 </style>
 </head>
 <body>
@@ -3144,6 +3188,67 @@ setInterval(update, 500);
       document.getElementById("homeGrid").append(box);
     });
     document.getElementById("home").hidden = false;
+    openDoors();
+  };
+  // golden doors of the ശ്രീകോവിൽ open on a bright light, then the boxes show; a tap skips
+  const openDoors = () => {
+    const stage = document.createElement("div");
+    stage.id = "doors";
+    const svg = (box, body) => `<svg viewBox="${box}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
+    const gold = 'fill="none" stroke="#ffe27a" stroke-linecap="round" stroke-linejoin="round"';
+    // shading shared by the drum, flowers and ശിവലിംഗം
+    const grad = (id, stops, extra) => `<${extra ? "radialGradient" : "linearGradient"} id="${id}" ${extra || ""}>` +
+      stops.map((c, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${c}"/>`).join("") + `</${extra ? "radialGradient" : "linearGradient"}>`;
+    const defs = '<svg width="0" height="0" style="position:absolute"><defs>' +
+      grad("dWood", ["#2b0d02", "#8a3a0c", "#e08a3a", "#8a3a0c", "#220a01"]) + grad("dBrass", ["#5a3d00", "#e8c14a", "#fff6c4", "#b98a12", "#4a3200"]) +
+      grad("dSkin", ["#fff8e6", "#e8d3a6", "#a98a55"], 'cx=".4" cy=".35" r=".7"') +
+      grad("fRed", ["#ffb08a", "#e0361c", "#7a0d05"], 'cx=".4" cy=".3" r=".8"') + grad("fOrange", ["#ffe59a", "#ff9410", "#a34a00"], 'cx=".4" cy=".3" r=".8"') +
+      grad("fPink", ["#fff0f6", "#ff7fb0", "#a81f5c"], 'cx=".4" cy=".25" r=".85"') + grad("fLeaf", ["#9be36a", "#2f8a22", "#0f4a0c"], 'cx=".4" cy=".3" r=".8"') +
+      grad("lStone", ["#050506", "#2b2d35", "#9a9fae", "#3a3d47", "#0b0b0e", "#1d1e24"]) + grad("lTop", ["#8b90a0", "#2c2e36", "#0a0a0c"], 'cx=".35" cy=".3" r=".8"') +
+      '</defs></svg>';
+    const ring = (x, y, r, fill, n, turn) => Array.from({ length: n }, (_, i) =>
+      `<ellipse cx="${x}" cy="${y - r * .55}" rx="${r * .34}" ry="${r * .52}" fill="url(#${fill})" transform="rotate(${turn + i * 360 / n} ${x} ${y})"/>`).join("");
+    const flower = (x, y, r, outer, inner) => ring(x, y, r, outer, 10, 0) + ring(x, y, r * .68, inner || outer, 8, 22) + ring(x, y, r * .4, outer, 6, 0) +
+      `<circle cx="${x}" cy="${y}" r="${r * .2}" fill="url(#dBrass)"/>`;
+    const leafShape = (x, y, turn) => `<path d="M0 0C10 -14 30 -12 38 0C30 12 10 14 0 0Z" fill="url(#fLeaf)" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+    // ഡമരു with flowers above and below
+    const strings = 'M16 62L28 128L40 62L52 128L64 62L76 128L84 66';
+    const damaru = svg("0 0 100 190",
+      leafShape(50, 24, 160) + leafShape(50, 24, 20) + flower(50, 24, 23, "fRed", "fOrange") +
+      '<path d="M12 60C16 80 40 88 40 95C40 102 16 110 12 130H88C84 110 60 102 60 95C60 88 84 80 88 60Z" fill="url(#dWood)"/>' +
+      `<path d="${strings}" fill="none" stroke="#ffe9a8" stroke-width="2"/>` +
+      '<ellipse cx="50" cy="130" rx="39" ry="11" fill="url(#dBrass)"/><ellipse cx="50" cy="60" rx="39" ry="12" fill="url(#dBrass)"/><ellipse cx="50" cy="59" rx="32" ry="8" fill="url(#dSkin)"/>' +
+      '<rect x="37" y="89" width="26" height="12" rx="6" fill="url(#dBrass)"/><path d="M61 95Q82 92 80 112M39 95Q18 98 20 78" fill="none" stroke="#c4260f" stroke-width="3"/>' +
+      '<circle cx="80" cy="114" r="6" fill="url(#dBrass)"/><circle cx="20" cy="76" r="6" fill="url(#dBrass)"/>' +
+      leafShape(50, 164, 190) + leafShape(50, 164, -10) + flower(50, 164, 23, "fPink"));
+    const posy = svg("0 0 100 70", leafShape(44, 40, 175) + leafShape(56, 40, 5) + flower(22, 38, 17, "fOrange") + flower(78, 38, 17, "fOrange") + flower(50, 34, 26, "fPink"));
+    // മാല across the top of the doorway
+    const garland = svg("0 0 300 44", Array.from({ length: 17 }, (_, i) => flower(10 + i * 17.5, 12 + 16 * Math.abs(Math.sin(i * Math.PI / 4)), 11, i % 2 ? "fOrange" : "fRed")).join(""));
+    const moon = svg("0 0 100 60", '<path fill="#ffe27a" d="M8 12C14 66 86 66 92 12C80 46 20 46 8 12Z"/>');
+    const om = svg("0 0 100 60", '<text x="50" y="44" text-anchor="middle" font-size="40" fill="#ffe27a">ഓം</text>');
+    const lintel = svg("0 0 240 90", '<path fill="#ffe27a" d="M88 12C94 58 146 58 152 12C142 40 98 40 88 12Z"/>' +
+      '<text x="120" y="78" text-anchor="middle" font-size="28" fill="#ffe27a">ഓം നമഃ ശിവായ</text>');
+    // the ശിവലിംഗം seen in the light
+    // the ശിവലിംഗം seen in the light: polished stone, ഭസ്മം, തിലകം and flowers
+    const linga = svg("0 0 200 220",
+      '<ellipse cx="100" cy="205" rx="78" ry="12" fill="rgba(60,30,0,.55)"/>' +
+      '<path d="M46 168C46 192 154 192 154 168L146 198C136 214 64 214 54 198Z" fill="url(#lStone)"/>' +
+      '<path d="M16 142C16 182 184 182 184 142L176 160C160 188 40 188 24 160Z" fill="url(#lStone)"/><path d="M172 134L198 140L196 148L174 154Z" fill="url(#lStone)"/>' +
+      '<ellipse cx="100" cy="142" rx="84" ry="24" fill="url(#lTop)"/><ellipse cx="100" cy="141" rx="56" ry="15" fill="#0b0b0e" stroke="#777d8c" stroke-width="2"/>' +
+      '<path d="M62 141V66C62 2 138 2 138 66V141C138 154 62 154 62 141Z" fill="url(#lStone)"/>' +
+      '<ellipse cx="80" cy="52" rx="7" ry="28" fill="rgba(255,255,255,.35)" transform="rotate(14 80 52)"/>' +
+      '<g fill="none" stroke="#fff6dc" stroke-width="5" stroke-linecap="round"><path d="M70 60Q100 70 130 60M69 73Q100 83 131 73M70 86Q100 96 130 86"/></g>' +
+      '<circle cx="100" cy="78" r="7" fill="url(#fRed)"/>' +
+      flower(100, 22, 14, "fPink") + flower(58, 150, 13, "fOrange") + flower(80, 158, 14, "fRed") + flower(104, 161, 15, "fPink") + flower(128, 157, 14, "fOrange") + flower(148, 147, 12, "fRed"));
+    const leaf = side => `<div class="leaf ${side}"><div class="face"><div class="panel">${om}</div><div class="panel big">${damaru}</div><div class="panel">${posy}</div>` +
+      '<div class="shade"></div></div><div class="edge"></div></div>';
+    stage.innerHTML = defs + `<div class="scene"><div class="stone"></div><div class="lintel">${lintel}</div><div class="step"></div>` +
+      `<div class="way"><div class="glow"><i></i>${linga}</div>${leaf("left")}${leaf("right")}</div><div class="garland">${garland}</div></div>`;
+    const close = () => stage.remove();
+    stage.onclick = close;
+    stage.addEventListener("animationend", e => { if (e.animationName === "doorsGone") close(); });
+    document.body.append(stage);
+    setTimeout(close, 7200); // in case the phone has animations turned off
   };
   show();
 })();
