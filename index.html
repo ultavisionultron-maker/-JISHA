@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 41; // add 1 to this number for every new update
+  const APP_VERSION = 43; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -1026,6 +1026,10 @@ function saveNotes() {
 let shownNo = 0;
 $("cover").onclick = $("cover").onkeydown = () => $("book").classList.add("open");
 // going forward the old page turns away; going back the earlier page turns in
+// a tap outside the book closes it; the page and photo controls keep it open
+document.addEventListener("click", e => {
+  if (!e.target.closest("#book, #noteTabs, button, input, label")) $("book").classList.remove("open");
+});
 function flipPage() {
   const from = shownNo, old = $("note").value;
   shownNo = noteNo;
