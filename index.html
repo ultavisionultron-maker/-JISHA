@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 23; // add 1 to this number for every new update
+  const APP_VERSION = 29; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -31,7 +31,16 @@
     }
     addEventListener("load", () => store.removeItem(TRY));
     setTimeout(() => store.removeItem(TRY), 4000);
-    const check = () => fetch(URL, { cache: "no-store" }).then(r => {
+    // restart into the new copy at once if nothing has been touched, otherwise when the app is left
+    let touched = false, ready = false, checked = 0;
+    const restart = () => { try { store.removeItem(TRY); } catch (e) {} location.reload(); };
+    addEventListener("pointerdown", () => { touched = true; });
+    addEventListener("keydown", () => { touched = true; });
+    document.addEventListener("visibilitychange", () => {
+      if (ready && document.hidden) restart();
+      else if (!ready && !document.hidden && Date.now() - checked > 600000) check();
+    });
+    const check = () => (checked = Date.now()) && fetch(URL, { cache: "no-store" }).then(r => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.text();
     }).then(t => {
@@ -39,7 +48,9 @@
       note = "online " + v;
       if (v > running && v !== Number(store.getItem(BAD)) && t.trim().endsWith("</html>")) {
         store.setItem(HTML, t);
-        note += " downloaded, close and reopen";
+        note += " downloaded, restarting";
+        ready = true;
+        setTimeout(() => { if (!touched) restart(); else note = "online " + v + " ready, will restart when you leave the app"; }, 1500);
       } else if (v === Number(store.getItem(BAD))) note += " failed to start before";
     }).catch(e => { note = "check failed: " + e.message; });
     check();
@@ -178,7 +189,7 @@ document.getElementById("keyBtn").onclick = () => {
   <h2 id="pageTitle" style="margin:4px 0 14px;color:#D4AF37;font-size:1.3rem;text-align:center"></h2>
   <div id="arrows"><button id="pagePrev" aria-label="Previous page">←</button><button id="pageNext" aria-label="Next page">→</button></div>
   <button id="menu" aria-label="Menu">☰</button>
-  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><button data-page="15"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
+  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="16"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="17"></button><button data-page="18"></button><button data-page="19"></button><button data-page="20"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><button data-page="15"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
   <div id="page0">
   <div id="chakra" class="chakra">
     <div id="centre"><div id="name"></div><div id="left">0:00:00</div></div>
@@ -251,6 +262,19 @@ document.getElementById("keyBtn").onclick = () => {
       <label><input type="checkbox" id="aShow" checked style="width:auto"> PDF-ൽ ചേർക്കുക / Print on PDF</label></details>
     <p><button id="jPdf">PDF / ഷെയർ</button></p>
   </div>
+  <div id="page16" hidden>
+    <p><label><span id="gocSavedLabel"></span><br><select id="gocSaved"></select></label></p>
+    <p><label><span id="gocLabel"></span><br><select id="gocWho"></select></label></p>
+    <p><label><span id="gocStarLabel"></span><br><select id="gocStar"></select></label></p>
+    <div id="gocOut"></div></div>
+  <div id="page17" hidden><p><input type="month" id="ephMonth"></p><div id="ephOut"></div></div>
+  <div id="page18" hidden><p><input type="number" id="gyYear" min="1900" max="2100" style="width:7em"></p><div id="gyOut"></div></div>
+  <div id="page19" hidden><p><input type="date" id="ayDate"></p><div id="ayOut"></div></div>
+  <div id="page20" hidden>
+    <p><input id="apName" style="width:14em"></p>
+    <p><input id="apLat" inputmode="decimal" style="width:14em"></p>
+    <p><input id="apLon" inputmode="decimal" style="width:14em"></p>
+    <p><button id="apAdd"></button></p><p id="apMsg"></p><div id="apList"></div></div>
   <div id="page15" hidden>
     <h3 style="color:#D4AF37">പ്രശ്നവിവരങ്ങൾ</h3>
     <section class="prForm">
@@ -285,7 +309,7 @@ document.getElementById("keyBtn").onclick = () => {
   <div id="page6" hidden><p><label><span id="birthLabel"></span><br><input type="datetime-local" id="birth" style="width:auto"></label></p>
     <p><input id="who" style="width:12em"> <button id="save"></button></p><p id="saveMsg" style="font-weight:700;color:#7CFC9A"></p>
     <p><select id="savedList"></select> <button id="open"></button> <button id="del"></button></p>
-    <p id="jsBirth"></p><div id="dasha"></div></div>
+    <p><select id="dashaType"><option value="vim"></option><option value="chara"></option></select></p><p id="jsBirth"></p><div id="dasha"></div></div>
   <div id="page2" hidden><div class="chakra" id="navamsa"></div></div>
   <p>Ayanamsa / അയനാംശം
     <select id="aya">
@@ -755,8 +779,13 @@ function drawDasha() {
   const ml = lang === "ml";
   $("birthLabel").textContent = ml ? "ജനന തീയതിയും സമയവും" : "Birth date and time";
   const birth = new Date($("birth").value).getTime();
+  const type = $("dashaType");
+  type.options[0].textContent = ml ? "വിംശോത്തരി ദശ" : "Vimshottari Dasha";
+  type.options[1].textContent = ml ? "ചര ദശ (കെ.എൻ. റാവു)" : "Chara Dasha (KN Rao)";
+  type.onchange = () => { charaOpen = null; drawDasha(); };
   $("jsBirth").textContent = Number.isNaN(birth) ? "" : jyothisha(birth);
   if (Number.isNaN(birth)) { $("dasha").innerHTML = ""; return; }
+  if (type.value === "chara") return drawChara(birth);
   const moon = positions(birth).mo / (360 / 27), star = Math.floor(moon);
   let start = birth - (moon - star) * D_YEARS[star % 9] * YEAR;
   let html = `<p>${ml ? "ജന്മനക്ഷത്രം" : "Janma nakshatram"}: <b>${P[lang].nak[star]}</b></p>`;
@@ -777,6 +806,52 @@ function drawDasha() {
     start = end;
   }
   $("dasha").innerHTML = html;
+}
+
+// ---- ചര ദശ (Jaimini Chara Dasha, K.N. Rao) ---- rasi 0 = മേടം
+const CHARA_YEAR = 365.256364 * 86400000;
+const CHARA_LORD = ["ma", "ve", "me", "mo", "su", "me", "ve", "ma", "ju", "sa", "sa", "ju"];
+const CHARA_EXALT = { su: 0, mo: 1, ma: 9, me: 5, ju: 3, ve: 11, sa: 6 };  // നീചം is the 7th from it
+const charaStep = r => [0, 1, 2, 6, 7, 8].includes(r) ? 1 : -1;            // സവ്യം or അപസവ്യം
+let charaOpen = null, charaBirth = 0;
+function charaYears(r, pos) {
+  const lord = CHARA_LORD[r], at = Math.floor(pos[lord] / 30);
+  let years = (charaStep(r) * (at - r) + 12) % 12 || 12;   // count - 1; own sign gives 12
+  if (at === CHARA_EXALT[lord]) years += 1;
+  if (at === (CHARA_EXALT[lord] + 6) % 12) years -= 1;
+  return years;
+}
+function charaDashas(birth) {
+  const pos = positions(birth), lagna = Math.floor(ascendant(birth, lat, lon) / 30);
+  const way = charaStep((lagna + 8) % 12);                  // decided by the 9th from ലഗ്നം
+  let from = birth;
+  return Array.from({ length: 12 }, (_, i) => {
+    const rasi = (lagna + way * i + 12) % 12, years = charaYears(rasi, pos), start = from;
+    from += years * CHARA_YEAR;
+    return { rasi, years, start, end: from };
+  });
+}
+const charaDate = ms => { const d = new Date(ms);
+  return `${String(d.getDate()).padStart(2, "0")}-${"Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec".split(",")[d.getMonth()]}-${d.getFullYear()}`; };
+function drawChara(birth) {
+  const ml = lang === "ml", names = ml ? ML_NAMES : NAMES, list = charaDashas(birth), now = Date.now();
+  if (birth !== charaBirth) { charaBirth = birth; charaOpen = null; }
+  const md = charaOpen === null ? null : list[charaOpen];
+  const rows = md === null ? list : Array.from({ length: 12 }, (_, i) => {
+    const len = (md.end - md.start) / 12;
+    return { rasi: (md.rasi + charaStep(md.rasi) * i + 12) % 12, start: md.start + i * len, end: md.start + (i + 1) * len };
+  });
+  const head = ml ? ["രാശി", "ആരംഭ തീയതി", "അവസാന തീയതി"] : ["Rashi", "Start Date", "End Date"];
+  $("dasha").innerHTML = `<p><small>${ml ? "വർഷത്തിലെ ദിവസങ്ങൾ" : "Days in Year"}: 365.256364</small></p>` +
+    (md ? `<p><button id="charaHome" aria-label="Home">🏠</button> ← <b>${names[md.rasi]}</b></p>`
+      : `<p><small>${ml ? "അപഹാരം കാണാൻ രാശിയിൽ തൊടുക" : "Tap a rashi to see its antardashas"}</small></p>`) +
+    `<table style="width:100%"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>` + rows.map((r, i) => {
+      const cur = now >= r.start && now < r.end ? ' style="background:#e0a526;color:#12343b"' : "";
+      const name = md ? names[r.rasi] : `<u>${names[r.rasi]}</u> ›<br><small>${r.years} ${ml ? "വർഷം" : "years"}</small>`;
+      return `<tr data-i="${i}"${cur}><td>${name}</td><td>${charaDate(r.start)}</td><td>${charaDate(r.end)}</td></tr>`;
+    }).join("") + "</table>";
+  if (md) $("charaHome").onclick = () => { charaOpen = null; drawChara(birth); };
+  else $("dasha").querySelectorAll("tr[data-i]").forEach(row => row.onclick = () => { charaOpen = Number(row.dataset.i); drawChara(birth); });
 }
 
 // ---- Saved horoscopes (kept only on this phone) ----
@@ -1236,7 +1311,7 @@ const KEYS = ["la", "su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke", "gk"];
 const SHORT = { en: ["La","Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke","Gk"], ml: ["ല","ര","ച","കു","ബു","ഗു","ശു","മ","സ","ശി","മാ"] };
 const FULL = { en: ["Lagnam","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu","Mandi"],
                ml: ["ലഗ്നം","സൂര്യൻ","ചന്ദ്രൻ","കുജൻ","ബുധൻ","ഗുരു","ശുക്രൻ","ശനി","രാഹു","കേതു","മാന്ദി"] };
-const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം"] };
+const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam", "Gochara", "Ephemeris", "Gochara (Year)", "Ayanamsa calculator", "Add places"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം", "ഗോചരം", "എഫിമെറിസ്", "വാർഷിക ഗോചരം", "അയനാംശ കാൽക്കുലേറ്റർ", "സ്ഥലം ചേർക്കുക"] };
 const HEAD = { en: ["Graham", "Rasi", "Degree", "Drekkana", "Nakshatra"], ml: ["ഗ്രഹം", "രാശി", "ഭാഗ", "ദ്രേക്കാണം", "നക്ഷത്രം"] };
 // ---- തത്സമയ ലഗ്നം JISHA: basic horoscope summary ----
 const SAMVATSARA = "Prabhava,Vibhava,Shukla,Pramodoota,Prajotpatti,Angirasa,Shrimukha,Bhava,Yuva,Dhatu,Ishvara,Bahudhanya,Pramathi,Vikrama,Vrisha,Chitrabhanu,Svabhanu,Tarana,Parthiva,Vyaya,Sarvajit,Sarvadhari,Virodhi,Vikriti,Khara,Nandana,Vijaya,Jaya,Manmatha,Durmukhi,Hevilambi,Vilambi,Vikari,Sharvari,Plava,Shubhakrit,Shobhakrit,Krodhi,Vishvavasu,Parabhava,Plavanga,Kilaka,Saumya,Sadharana,Virodhikrit,Paridhavi,Pramadi,Ananda,Rakshasa,Nala,Pingala,Kalayukti,Siddharthi,Raudra,Durmati,Dundubhi,Rudhirodgari,Raktakshi,Krodhana,Akshaya".split(",");
@@ -1471,17 +1546,194 @@ function shadHtml(pos) {
   return table2([say2("ഗ്രഹം", "Graha"), ...list.map(v => "D-" + v)],
     KEYS.slice(0, 10).map((k, i) => [FULL[lang][i], ...list.map(v => names[varga(pos[k], v)])]));
 }
+// ---- ഗോചരം page: today's transits counted from the chosen ജന്മക്കൂറ് or saved horoscope ----
+function drawGochara() {
+  const ml = lang === "ml", t = (a, b) => ml ? a : b, names = ml ? ML_NAMES : NAMES;
+  const koor = $("gocWho"), list = $("gocSaved"), star = $("gocStar"), span = 360 / 27;
+  const get = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const saved = readSaved();
+  $("gocSavedLabel").textContent = t("സേവ് ചെയ്ത ജാതകം", "Saved horoscope");
+  $("gocLabel").textContent = t("ജന്മക്കൂറ് (ചന്ദ്രരാശി)", "Birth Moon sign");
+  $("gocStarLabel").textContent = t("ജന്മനക്ഷത്രം", "Birth star");
+  list.innerHTML = "";
+  list.add(new Option(saved.length ? t("— തിരഞ്ഞെടുക്കുക —", "— Select —") : t("സേവ് ചെയ്ത ജാതകം ഇല്ല", "No saved horoscopes"), ""));
+  saved.forEach(h => list.add(new Option(h.name, h.name)));
+  list.value = get("jishaGocName");
+  if (list.selectedIndex < 0) list.selectedIndex = 0;
+  const signsOf = n => [Math.floor(n * span / 30), Math.floor(((n + 1) * span - 0.01) / 30)];
+  const h = saved.find(x => x.name === list.value);
+  let rasi = Number(get("jishaKoor")) || 0, janma = get("jishaStar") === "" ? -1 : Number(get("jishaStar"));
+  if (h) {
+    const mo = positions(new Date(h.birth).getTime()).mo;
+    rasi = Math.floor(mo / 30); janma = Math.floor(mo / span);
+  } else if (janma < 0 || !signsOf(janma).includes(rasi)) janma = Math.floor((rasi * 30 + 15) / span);
+  koor.innerHTML = ""; star.innerHTML = "";
+  names.forEach((n, i) => koor.add(new Option(n, i)));
+  P[lang].nak.forEach((n, i) => star.add(new Option(n, i)));
+  koor.value = rasi; star.value = janma;
+  list.onchange = () => { set("jishaGocName", list.value); drawGochara(); };
+  // choosing by hand leaves the saved horoscope
+  const byHand = (r, n) => { set("jishaKoor", r); set("jishaStar", n); set("jishaGocName", ""); drawGochara(); };
+  koor.onchange = () => { const r = Number(koor.value); byHand(r, signsOf(janma).includes(r) ? janma : Math.floor((r * 30 + 15) / span)); };
+  star.onchange = () => { const n = Number(star.value); byHand(signsOf(n).includes(rasi) ? rasi : signsOf(n)[0], n); };
+
+  const natal = { mo: rasi * 30 }, time = Date.now(), now = positions(time), later = positions(time + 3600000);
+  const { state, house } = gocharaState(natal, now);
+  const ends = (f, from) => { let a = from, b = from; const v = f(from);
+    while (f(b) === v && b - from < 4 * 86400000) { a = b; b += 3600000; }
+    while (b - a > 30000) { const m = (a + b) / 2; if (f(m) === v) a = m; else b = m; }
+    return b; };
+  const till = x => `<br><small>(${t("വരെ", "till")} ${charaDate(x)} ${new Date(x).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })})</small>`;
+  const starAt = x => limbs(x).nak, signAt = x => Math.floor(positions(x).mo / 30);
+  const e1 = ends(starAt, time), e2 = ends(starAt, e1 + 60000), eSign = ends(signAt, time);
+  const good = v => `<b style="color:#7CFC9A">${v}</b>`, bad = v => `<b style="color:#ff8a80">${v}</b>`;
+  const TARA = ml ? ["ജന്മ","സമ്പത്ത്","വിപത്ത്","ക്ഷേമ","പ്രത്യര","സാധക","വധ","മൈത്ര","പരമമൈത്ര"]
+    : ["Janma","Sampat","Vipat","Kshema","Pratyari","Sadhaka","Vadha","Mitra","Parama Mitra"];
+  const tara = n => { const i = (n - janma + 27) % 27 % 9;
+    return `${[1, 3, 5, 7, 8].includes(i) ? good(t("ശുഭം", "Good")) : bad(t("അശുഭം", "Bad"))} (${TARA[i]} ${t("താര", "Tara")})`; };
+  const starName = x => `${P[lang].nak[starAt(x)]} (${names[signAt(x)]})`;
+  const moonHouse = house("mo"), saturn = house("sa");
+  const rows = [
+    [t("താരാബലം", "Tara Bala"), tara(starAt(time)) + till(e1)], ["", tara(starAt(e1 + 60000)) + till(e2)],
+    [t("ചന്ദ്രബലം", "Chandra Bala"), ([1, 3, 6, 7, 10, 11].includes(moonHouse) ? good(t("ശുഭം", "Good")) : bad(t("അശുഭം", "Bad"))) + till(eSign)],
+    [t("ചന്ദ്രാഷ്ടമം", "Chandrashtama"), moonHouse === 8 ? bad(t("ഉണ്ട്", "Yes")) + till(eSign) : good(t("ഇല്ല", "No"))],
+    [t("ഗുരുബലം", "Guru Bala"), [2, 5, 7, 9, 11].includes(house("ju")) ? good(t("ഉണ്ട്", "Yes")) : bad(t("ഇല്ല", "No"))],
+    [t("ഏഴരശ്ശനി", "Sade Sati"), [12, 1, 2].includes(saturn)
+      ? `${bad(t("ഉണ്ട്", "Yes"))} (${saturn === 12 ? t("ആരംഭഘട്ടം", "Rising phase") : saturn === 1 ? t("മധ്യഘട്ടം", "Peak phase") : t("അവസാനഘട്ടം", "Setting phase")})`
+      : good(t("ഇല്ല", "No"))],
+    [t("നക്ഷത്രം", "Nakshatra"), starName(time) + till(e1)], ["", starName(e1 + 60000) + till(e2)]];
+  const keys = ["su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke"];
+  const cells = names.map((_, r) => keys.filter(k => Math.floor(now[k] / 30) === r).map(k => {
+    const retro = k === "ra" || k === "ke" || (k !== "su" && k !== "mo" && ((later[k] - now[k] + 540) % 360) < 180);
+    const d = now[k] % 30, colour = state[k].good && !state[k].blocker ? "#7CFC9A" : "#ff8a80";
+    return `<small style="color:${colour};white-space:nowrap">${SHORT[lang][KEYS.indexOf(k)]}${retro ? t("(വ)", "(R)") : ""} ${Math.floor(d)}:${String(Math.floor(d % 1 * 60)).padStart(2, "0")}</small>`;
+  }).join("<br>"));
+  $("gocOut").innerHTML = `<p><small>${new Date(time).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</small></p>` +
+    `<table style="width:100%;text-align:left">${rows.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join("")}</table>` +
+    `<h3>${t("ഗോചരഫലം", "Transit results")}</h3>` + grid(cells, t("ഗോചരം", "Gochara")) +
+    // the ഏഴരശ്ശനി heading is already in the table above
+    ([12, 1, 2].includes(saturn) ? gocharaHtml(natal).replace(/<h3>.*?<\/h3>/, "") : gocharaHtml(natal));
+}
+// ---- എഫിമെറിസ്: every graha at 5:30 AM for each day of a month ----
+const EPH_KEYS = ["su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke"];
+function drawEphemeris() {
+  const ml = lang === "ml", names = ml ? ML_NAMES : NAMES, input = $("ephMonth");
+  if (!input.value) input.value = boxTime(Date.now()).slice(0, 7);
+  input.onchange = drawEphemeris;
+  const [y, m] = input.value.split("-").map(Number);
+  if (!y || !m) return;
+  const rows = Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => {
+    const x = new Date(y, m - 1, i + 1, 5, 30).getTime(), q = positions(x), next = positions(x + 3600000);
+    return [`<b>${i + 1}</b>`, ...EPH_KEYS.map(k => {
+      const retro = !["su", "mo", "ra", "ke"].includes(k) && ((next[k] - q[k] + 540) % 360) < 180;
+      return `<small style="white-space:nowrap">${names[Math.floor(q[k] / 30)]}<br>${Math.floor(q[k] % 30)}°${String(Math.floor(q[k] % 1 * 60)).padStart(2, "0")}′${retro ? (ml ? " (വ)" : " (R)") : ""}</small>`;
+    })];
+  });
+  $("ephOut").innerHTML = `<p><small>${ml ? "ദിവസവും രാവിലെ 5:30. വശത്തേക്ക് നീക്കി കാണുക." : "5:30 AM each day. Swipe sideways."}</small></p>` +
+    table2([ml ? "തീ." : "Day", ...EPH_KEYS.map(k => FULL[lang][KEYS.indexOf(k)])], rows);
+}
+// ---- വാർഷിക ഗോചരം: every sign change in a year (the Moon changes too often to list) ----
+function drawYearGochara() {
+  const ml = lang === "ml", names = ml ? ML_NAMES : NAMES, input = $("gyYear");
+  if (!input.value) input.value = new Date().getFullYear();
+  input.onchange = drawYearGochara;
+  const y = Number(input.value);
+  if (!(y >= 1900 && y <= 2100)) return;
+  const keys = EPH_KEYS.filter(k => k !== "mo"), found = Object.fromEntries(keys.map(k => [k, []]));
+  const end = new Date(y + 1, 0, 1).getTime();
+  let a = new Date(y, 0, 1).getTime(), before = positions(a);
+  while (a < end) {
+    const b = Math.min(a + 86400000, end), after = positions(b);
+    keys.forEach(k => {
+      const from = Math.floor(before[k] / 30), to = Math.floor(after[k] / 30);
+      if (from === to) return;
+      let lo = a, hi = b;
+      while (hi - lo > 60000) { const mid = (lo + hi) / 2; if (Math.floor(positions(mid)[k] / 30) === from) lo = mid; else hi = mid; }
+      found[k].push([`${charaDate(hi)}<br><small>${new Date(hi).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</small>`, `${names[from]} → ${names[to]}`]);
+    });
+    a = b; before = after;
+  }
+  $("gyOut").innerHTML = keys.map(k => `<h3>${FULL[lang][KEYS.indexOf(k)]}</h3>` + (found[k].length
+    ? table2([ml ? "തീയതി" : "Date", ml ? "രാശിമാറ്റം" : "Sign change"], found[k])
+    : `<p><small>${ml ? "ഈ വർഷം രാശിമാറ്റമില്ല" : "No sign change this year"}</small></p>`)).join("");
+}
+// ---- അയനാംശ കാൽക്കുലേറ്റർ: the app's three ayanamsas on any date ----
+function drawAyanamsa() {
+  const ml = lang === "ml", input = $("ayDate");
+  if (!input.value) input.value = boxTime(Date.now()).slice(0, 10);
+  input.onchange = drawAyanamsa;
+  const t = Date.parse(input.value + "T12:00");
+  if (Number.isNaN(t)) return;
+  const rows = [...$("aya").options].map(o => {
+    const v = Number(o.value) + 0.013969 * (t / 86400000 - 10957.5) / 365.25, sec = Math.round(v * 3600);
+    return [o.textContent + (o.value === $("aya").value ? " ✅" : ""), `${Math.floor(sec / 3600)}° ${Math.floor(sec % 3600 / 60)}′ ${sec % 60}″`];
+  });
+  $("ayOut").innerHTML = table2([ml ? "അയനാംശരീതി" : "Ayanamsa", ml ? "മൂല്യം" : "Value"], rows) +
+    `<p><small>${ml ? "ഏകദേശ മൂല്യം. ✅ = ആപ്പ് ഇപ്പോൾ ഉപയോഗിക്കുന്നത്." : "Approximate value. ✅ = the one the app is using."}</small></p>`;
+}
+// ---- സ്ഥലം ചേർക്കുക: the person's own places, kept on this phone ----
+function drawPlaces() {
+  const ml = lang === "ml", t = (a, b) => ml ? a : b;
+  const read = () => { try { return JSON.parse(localStorage.getItem("jishaPlaces")) || []; } catch (e) { return []; } };
+  const write = v => { try { localStorage.setItem("jishaPlaces", JSON.stringify(v)); } catch (e) {} };
+  $("apName").placeholder = t("സ്ഥലപ്പേര്", "Place name");
+  $("apLat").placeholder = t("അക്ഷാംശം (ഉദാ: 10.52)", "Latitude (e.g. 10.52)");
+  $("apLon").placeholder = t("രേഖാംശം (ഉദാ: 76.21)", "Longitude (e.g. 76.21)");
+  $("apAdd").textContent = t("ചേർക്കുക", "Add");
+  $("apAdd").onclick = () => {
+    const name = $("apName").value.trim(), la = Number($("apLat").value), lo = Number($("apLon").value);
+    if (!name || !$("apLat").value.trim() || !$("apLon").value.trim() || !(Math.abs(la) <= 66) || !(Math.abs(lo) <= 180))
+      return void ($("apMsg").textContent = t("പേര്, അക്ഷാംശം, രേഖാംശം ശരിയായി നൽകുക.", "Enter a name, latitude and longitude."));
+    write([...read().filter(p => p.name !== name), { name, la, lo }]);
+    $("apName").value = $("apLat").value = $("apLon").value = $("apMsg").textContent = "";
+    drawPlaces();
+  };
+  const box = $("apList");
+  box.innerHTML = "";
+  read().forEach(p => {
+    const row = document.createElement("p"), use = document.createElement("button"), del = document.createElement("button");
+    row.append(`${p.name} (${p.la}, ${p.lo})`, document.createElement("br"), use, " ", del);
+    use.textContent = t("ഉപയോഗിക്കുക", "Use");
+    del.textContent = t("ഡിലീറ്റ്", "Delete");
+    use.onclick = () => {
+      try {
+        localStorage.setItem("lagnamPlaceName", JSON.stringify(p));
+        localStorage.setItem("lagnamGps", JSON.stringify([p.la, p.lo]));
+      } catch (e) {}
+      window.jishaUsePlace(p.la, p.lo);
+      $("apMsg").textContent = "✅ " + p.name;
+    };
+    del.onclick = () => { write(read().filter(q => q.name !== p.name)); drawPlaces(); };
+    box.append(row);
+  });
+  if (read().length) {
+    const note = document.createElement("small");
+    note.textContent = t("സമയം ഫോണിലെ സമയമേഖല അനുസരിച്ചാണ്.", "Times follow the phone's time zone.");
+    box.append(note);
+  }
+}
 // good houses from the Moon, each with its vedha (obstructing) house
 const GOCHARA = { su: [[3,9],[6,12],[10,4],[11,5]], mo: [[1,5],[3,9],[6,12],[7,2],[10,4],[11,8]], ma: [[3,12],[6,9],[11,5]],
   me: [[2,5],[4,3],[6,9],[8,1],[10,8],[11,12]], ju: [[2,12],[5,4],[7,3],[9,10],[11,8]],
   ve: [[1,8],[2,7],[3,1],[4,10],[5,9],[8,5],[9,11],[11,3],[12,6]], sa: [[3,12],[6,9],[11,5]], ra: [[3],[6],[11]], ke: [[3],[6],[11]] };
-function gocharaHtml(natal) {
-  const now = positions(Date.now()), moon = Math.floor(natal.mo / 30);
+// each graha's house from the Moon, and whether it is good, blocked (വേധം) or bad
+function gocharaState(natal, now) {
+  const moon = Math.floor(natal.mo / 30);
   const house = k => (Math.floor(now[k] / 30) - moon + 12) % 12 + 1;
   const exempt = { su: "sa", sa: "su", mo: "me", me: "mo" };
-  const rows = Object.keys(GOCHARA).map(k => {
+  const state = {};
+  Object.keys(GOCHARA).forEach(k => {
     const h = house(k), good = GOCHARA[k].find(g => g[0] === h);
     const blocker = good && good[1] && ["su","mo","ma","me","ju","ve","sa"].find(o => o !== k && o !== exempt[k] && house(o) === good[1]);
+    state[k] = { h, good: !!good, blocker };
+  });
+  return { state, house };
+}
+function gocharaHtml(natal) {
+  const { state, house } = gocharaState(natal, positions(Date.now()));
+  const rows = Object.keys(GOCHARA).map(k => {
+    const { h, good, blocker } = state[k];
     const result = !good ? say2("❌ പ്രതികൂലം", "❌ Unfavourable") : blocker ? say2("⚠️ വേധം: ", "⚠️ Vedha: ") + FULL[lang][KEYS.indexOf(blocker)] : say2("✅ അനുകൂലം", "✅ Favourable");
     return [FULL[lang][KEYS.indexOf(k)], h, result];
   });
@@ -2349,6 +2601,11 @@ function drawPages() {
   if (page === 0) return;
   if (page === 13) return drawGhati();
   if (page === 14) return drawJ();
+  if (page === 16) return drawGochara();
+  if (page === 17) return drawEphemeris();
+  if (page === 18) return drawYearGochara();
+  if (page === 19) return drawAyanamsa();
+  if (page === 20) return drawPlaces();
   if (page === 15) return prOpen();
   if (page === 7) return drawNotes();
   if (page === 8) return drawPrediction();
@@ -2706,6 +2963,7 @@ setInterval(update, 500);
 // ---- Use my location: kept until a district is picked again ----
 (() => {
   const msg = $("gpsMsg"), KEY = "lagnamGps", NAME = "lagnamPlaceName";
+  window.jishaUsePlace = (la, lo) => use(la, lo);
   $("placeName").oninput = () => {
     try { localStorage.setItem(NAME, JSON.stringify({ name: $("placeName").value.trim(), la: lat, lo: lon })); } catch (e) {}
   };
@@ -2859,6 +3117,35 @@ setInterval(update, 500);
     else if (navigator.share) navigator.share({ text }).catch(() => {});
     else copy();
   };
+})();
+</script>
+<div id="home" hidden style="position:fixed;inset:0;z-index:35;background:#12343b;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 10px 24px">
+  <h2 style="margin:0 0 14px;color:#f2e8cf">തത്സമയ ലഗ്നം <span style="color:#D4AF37">JISHA</span></h2>
+  <div id="homeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:460px;margin:0 auto"></div>
+</div>
+<script>
+// ---- Start screen: the menu as icon boxes, once each time the app is opened ----
+(() => {
+  const KEY = "jishaHomeSeen"; // sessionStorage empties when the app is closed from recent apps
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  const ICONS = { 0: "🕐", 1: "🔯", 2: "✴️", 3: "📅", 4: "🌗", 5: "⏳", 6: "🪐", 7: "📝", 8: "🔮", 9: "🗓️", 10: "💑", 11: "✅", 12: "🌅", 13: "📜", 14: "🔍", 15: "🐚", 16: "🔄", 17: "⭐", 18: "📆", 19: "📐", 20: "📍" };
+  const show = () => {
+    if (document.getElementById("lock")) return void setTimeout(show, 500); // after activation
+    document.querySelectorAll("nav button").forEach(item => {
+      const box = document.createElement("button");
+      box.style.cssText = "margin:0;padding:10px 4px;min-height:92px;border-radius:14px;border:2px solid #D4AF37;background:#0d262b;color:#f2e8cf;font-size:.85rem;line-height:1.3;overflow-wrap:anywhere";
+      box.innerHTML = `<span style="display:block;font-size:2rem">${ICONS[item.dataset.page] || "ℹ️"}</span>`;
+      box.append(item.textContent);
+      box.onclick = () => {
+        try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+        document.getElementById("home").remove();
+        item.click();
+      };
+      document.getElementById("homeGrid").append(box);
+    });
+    document.getElementById("home").hidden = false;
+  };
+  show();
 })();
 </script>
 <script>
