@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 38; // add 1 to this number for every new update
+  const APP_VERSION = 39; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -172,6 +172,14 @@
   @keyframes doorRays { from { transform: rotate(0) scale(.6); } to { transform: rotate(38deg) scale(1.15); } }
   @keyframes doorWalk { to { transform: scale(1.35); } }
   @keyframes doorsGone { to { opacity: 0; visibility: hidden; } }
+</style>
+<style>
+/* tinted boxes, like the rasi squares */
+select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]) {
+  background-color: rgba(10,30,36,.62) !important; color: #f2e8cf !important;
+  border: 1px solid #e0a526 !important; border-radius: 4px; color-scheme: dark; }
+select option, select optgroup { background: #12343b; color: #f2e8cf; }
+input::placeholder, textarea::placeholder { color: #f2e8cf99; }
 </style>
 </head>
 <body>
