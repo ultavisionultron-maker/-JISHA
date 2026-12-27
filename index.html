@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 33; // add 1 to this number for every new update
+  const APP_VERSION = 35; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -916,6 +916,7 @@ function showSaved() {
   $("savedList").innerHTML = "";
   readSaved().forEach(h => $("savedList").add(new Option(h.name, h.name)));
   if (readSaved().some(h => h.name === chosen)) $("savedList").value = chosen;
+  if (typeof drawRecords === "function") drawRecords();
 }
 
 // ---- Hora: one calculation for the box and the list ----
@@ -2090,9 +2091,6 @@ function thalaData(j) {
   ];
   return { rows, balance, age: ymd(age) };
 }
-function astro() {
-  try { return JSON.parse(localStorage.getItem("lagnamAstro")) || {}; } catch (e) { return {}; }
-}
 let thalaPages = [];
 function drawThala(j) {
   const keep = [lat, lon];
@@ -2168,15 +2166,6 @@ function thalaPdf() {
     `trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
   return new Blob([Uint8Array.from(pdf, ch => ch.charCodeAt(0))], { type: "application/pdf" });
 }
-function astroEvents() {
-  const a = astro();
-  $("aName").value = a.name || ""; $("aPhone").value = a.phone || ""; $("aEmail").value = a.email || "";
-  $("aName").onchange = $("aPhone").onchange = $("aEmail").onchange = $("aShow").onchange = () => {
-    try { localStorage.setItem("lagnamAstro", JSON.stringify({ name: $("aName").value, phone: $("aPhone").value, email: $("aEmail").value })); } catch (e) {}
-    drawJ();
-  };
-}
-
 function jEvents() {
   $("jSaved").onchange = $("jView").onchange = $("jVarga").onchange = drawJ;
   $("jPdf").onclick = () => {
@@ -2742,10 +2731,13 @@ $("birth").onchange = () => { drawDasha(); drawJsam(); };
 $("save").onclick = () => {
   const name = $("who").value.trim(), birth = $("birth").value;
   if (!name || !birth) return say("Enter the name and birth time.", "പേരും ജനന സമയവും നൽകുക.");
+  const old = readSaved().find(h => h.name === name) || {};
+  if (old.birth !== birth) delete old.tz;
   const items = readSaved().filter(h => h.name !== name);
-  items.push({ name, birth, place: [$("country").value, $("state").value, $("district").value],
+  items.push({ ...old, gender: $("gender") ? $("gender").value : old.gender, name, birth, place: [$("country").value, $("state").value, $("district").value],
     lat, lon, placeName: $("placeName").value.trim() });
   if (writeSaved(items)) $("saveMsg").textContent = "✅ സേവ് ചെയ്തു / Saved"; else say("Could not save.", "സേവ് ചെയ്യാനായില്ല.");
+  if ($("gender")) $("gender").dataset.for = name;
   showSaved();
   $("savedList").value = name;
 };
@@ -2753,6 +2745,7 @@ $("open").onclick = () => {
   const h = readSaved().find(x => x.name === $("savedList").value);
   if (!h) return;
   $("who").value = h.name;
+  if ($("gender")) { $("gender").value = h.gender || ""; $("gender").dataset.for = h.name; }
   $("birth").value = h.birth;
   setPlace(...h.place);
   if (h.lat) { lat = Number(h.lat); lon = Number(h.lon); }
@@ -2842,7 +2835,6 @@ $("whenSaved").onchange = () => {
 $("savedList").onchange = () => { $("open").onclick(); drawJsam(); };
 gEvents();
 jEvents();
-astroEvents();
 prEvents();
 document.addEventListener("click", e => {
   const n = document.querySelector("nav");
@@ -3228,22 +3220,10 @@ setInterval(update, 500);
     const om = svg("0 0 100 60", '<text x="50" y="44" text-anchor="middle" font-size="40" fill="#ffe27a">ഓം</text>');
     const lintel = svg("0 0 240 90", '<path fill="#ffe27a" d="M88 12C94 58 146 58 152 12C142 40 98 40 88 12Z"/>' +
       '<text x="120" y="78" text-anchor="middle" font-size="28" fill="#ffe27a">ഓം നമഃ ശിവായ</text>');
-    // the ശിവലിംഗം seen in the light
-    // the ശിവലിംഗം seen in the light: polished stone, ഭസ്മം, തിലകം and flowers
-    const linga = svg("0 0 200 220",
-      '<ellipse cx="100" cy="205" rx="78" ry="12" fill="rgba(60,30,0,.55)"/>' +
-      '<path d="M46 168C46 192 154 192 154 168L146 198C136 214 64 214 54 198Z" fill="url(#lStone)"/>' +
-      '<path d="M16 142C16 182 184 182 184 142L176 160C160 188 40 188 24 160Z" fill="url(#lStone)"/><path d="M172 134L198 140L196 148L174 154Z" fill="url(#lStone)"/>' +
-      '<ellipse cx="100" cy="142" rx="84" ry="24" fill="url(#lTop)"/><ellipse cx="100" cy="141" rx="56" ry="15" fill="#0b0b0e" stroke="#777d8c" stroke-width="2"/>' +
-      '<path d="M62 141V66C62 2 138 2 138 66V141C138 154 62 154 62 141Z" fill="url(#lStone)"/>' +
-      '<ellipse cx="80" cy="52" rx="7" ry="28" fill="rgba(255,255,255,.35)" transform="rotate(14 80 52)"/>' +
-      '<g fill="none" stroke="#fff6dc" stroke-width="5" stroke-linecap="round"><path d="M70 60Q100 70 130 60M69 73Q100 83 131 73M70 86Q100 96 130 86"/></g>' +
-      '<circle cx="100" cy="78" r="7" fill="url(#fRed)"/>' +
-      flower(100, 22, 14, "fPink") + flower(58, 150, 13, "fOrange") + flower(80, 158, 14, "fRed") + flower(104, 161, 15, "fPink") + flower(128, 157, 14, "fOrange") + flower(148, 147, 12, "fRed"));
     const leaf = side => `<div class="leaf ${side}"><div class="face"><div class="panel">${om}</div><div class="panel big">${damaru}</div><div class="panel">${posy}</div>` +
       '<div class="shade"></div></div><div class="edge"></div></div>';
     stage.innerHTML = defs + `<div class="scene"><div class="stone"></div><div class="lintel">${lintel}</div><div class="step"></div>` +
-      `<div class="way"><div class="glow"><i></i>${linga}</div>${leaf("left")}${leaf("right")}</div><div class="garland">${garland}</div></div>`;
+      `<div class="way"><div class="glow"><i></i></div>${leaf("left")}${leaf("right")}</div><div class="garland">${garland}</div></div>`;
     const close = () => stage.remove();
     stage.onclick = close;
     stage.addEventListener("animationend", e => { if (e.animationName === "doorsGone") close(); });
@@ -3252,6 +3232,506 @@ setInterval(update, 500);
   };
   show();
 })();
+</script>
+<style>
+  #records { margin: 18px auto; max-width: 560px; }
+  #records input, #records textarea, #records select, #astro input, #remedy textarea, .recSave input { font-size: 1rem; padding: 6px; box-sizing: border-box; max-width: 100%; }
+  #records button, #astro button, .recSave button { font-size: .95rem; padding: 8px 14px; margin: 4px 3px; }
+  #records .pill { background: #f2e8cf; } #records .pill.on { background: #e0a526; outline: 2px solid #fff; }
+  .rec { border: 1px solid #e0a52688; border-radius: 12px; padding: 8px; margin: 8px 0; text-align: left; overflow-wrap: anywhere; }
+  .rec select { min-width: 0; }
+  #records textarea, #remedy textarea { width: 100%; }
+  #astro input { margin: 3px 0; } #astro select { min-width: 0; }
+  #remedy label { display: block; text-align: left; margin: 6px 0; } #remedy input { width: auto; }
+  #toast { position: fixed; left: 10px; right: 10px; bottom: 70px; z-index: 50; background: #0d262b; color: #f2e8cf; border: 2px solid #e0a526; border-radius: 12px; padding: 12px; }
+  #printArea { display: none; }
+  @media print {
+    @page { size: A4; margin: 0; }
+    body.print1 { margin: 0; padding: 0; background: #fff; }
+    body.print1 > :not(#printArea) { display: none !important; }
+    body.print1 #printArea { display: block; page-break-inside: avoid; break-inside: avoid; }
+    body.print1 #printArea img { display: block; width: 210mm; height: 296mm; object-fit: contain; page-break-inside: avoid; }
+  }
+</style>
+<script>
+// ======== ജ്യോത്സ്യന്റെ സഹായികൾ: records, backup, letterheads, pariharam, 1-page summary ========
+const REC_KEYS = { jathakam: "lagnamJathakam", prashnam: "lagnamPrashnam", porutham: "lagnamPorutham" };
+const TAGS = { jathakam: "ജാതകം / Jathakam", vivaham: "വിവാഹം / Vivaham", prashnam: "പ്രശ്നം / Prashnam", family: "കുടുംബം / Family", other: "മറ്റുള്ളവ / Other" };
+const REMEDIES = ["ഗണപതിഹോമം", "ഭഗവതിസേവ", "മൃത്യുഞ്ജയഹോമം", "നവഗ്രഹപൂജ", "ശാസ്താപ്രീതി", "നാഗപ്രീതി", "തിലഹോമം", "വിഷ്ണുസഹസ്രനാമജപം"];
+const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const recs = type => jget(REC_KEYS[type], []);
+const putList = (type, items) => jset(REC_KEYS[type], items);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const el = (tag, props, parent) => { const x = Object.assign(document.createElement(tag), props); if (parent) parent.appendChild(x); return x; };
+function toast(text) {
+  let t = $("toast");
+  if (!t) t = el("div", { id: "toast" }, document.body);
+  t.textContent = text; t.hidden = false;
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.hidden = true, 6000);
+}
+// every record gets an id once, so backups can be merged safely
+function ensureIds() {
+  Object.keys(REC_KEYS).forEach(type => {
+    const items = recs(type);
+    if (items.some(x => !x.id)) { items.forEach(x => x.id = x.id || newId()); putList(type, items); }
+  });
+}
+function changeRecord(type, id, patch) {
+  const items = recs(type), x = items.find(r => r.id === id);
+  if (x) { Object.assign(x, patch); if (!putList(type, items)) toast("സേവ് ചെയ്യാനായില്ല / Could not save"); }
+}
+
+// ---- Sharing and downloading files (works with or without a bridge) ----
+function sendFile(blob, name, text) {
+  const file = new File([blob], name, { type: blob.type });
+  const download = () => {
+    const a = el("a", { href: URL.createObjectURL(blob), download: name }, document.body);
+    a.click(); a.remove();
+    if (text && window.FreeApp && FreeApp.share) FreeApp.share(text, name);
+    toast(text ? "ഫയൽ വന്നില്ലെങ്കിൽ 'Copy' ഉപയോഗിക്കുക / If no file appears, use Copy" : "PDF: " + name);
+  };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: name }).catch(e => { if (e.name !== "AbortError") download(); });
+  download();
+}
+
+// ---- Backup and restore ----
+function backupData() {
+  ensureIds();
+  return { app: "Thalsamaya Lagnam JISHA", type: "backup", format: 1, created: new Date().toISOString(),
+    records: { jathakam: recs("jathakam"), prashnam: recs("prashnam"), porutham: recs("porutham") },
+    astrologer: { letters: letters(), astro: jget("lagnamAstro", {}) } };
+}
+const clean = v => typeof v === "string" ? v.replace(/[<>]/g, "") : Array.isArray(v) ? v.map(clean)
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
+function readBackup(text) {
+  let o;
+  try { o = clean(JSON.parse(text)); } catch (e) { return null; }
+  if (!o || o.type !== "backup" || !o.records) return null;
+  const good = { jathakam: r => r.name && !isNaN(Date.parse(r.birth)) && Array.isArray(r.place),
+    prashnam: r => r.name && !isNaN(Date.parse(r.when)), porutham: r => r.name && r.girl && r.boy };
+  for (const type in REC_KEYS) {
+    const a = o.records[type] || [];
+    if (!Array.isArray(a) || !a.every(r => r && good[type](r))) return null;
+    o.records[type] = a;
+  }
+  return o;
+}
+function restore(o, replace) {
+  ensureIds();
+  let added = 0;
+  for (const type in REC_KEYS) {
+    const items = replace ? [] : recs(type);
+    o.records[type].forEach(r => {
+      r = { ...r, id: r.id || newId() };
+      const stamp = x => [x.name, x.birth, x.when, x.girl, x.boy].join("|");
+      if (items.some(x => x.id === r.id || stamp(x) === stamp(r))) return;
+      // names are used to pick records, so a clash gets a number
+      const base = r.name;
+      for (let n = 2; items.some(x => x.name === r.name); n++) r.name = `${base} (${n})`;
+      items.push(r); added++;
+    });
+    if (!putList(type, items)) return toast("ഫോണിൽ സ്ഥലമില്ല / Could not save the records");
+  }
+  const got = (o.astrologer && o.astrologer.letters) || null;
+  if (got && Array.isArray(got.list)) {
+    const mine = letters();
+    if (replace) jset("lagnamLetters", got);
+    else {
+      got.list.forEach(p => {
+        const free = mine.list.findIndex(x => !x.name && !x.title);
+        if (free >= 0 && (p.name || p.title) && !mine.list.some(x => x.name === p.name && x.title === p.title)) mine.list[free] = p;
+      });
+      jset("lagnamLetters", mine);
+    }
+  }
+  showSaved(); showLetter(); drawRecords();
+  toast(`✅ ${added} രേഖകൾ ചേർത്തു / ${added} records ${replace ? "restored" : "added"}`);
+}
+function askRestore(text) {
+  const box = $("restoreAsk"), o = readBackup(text);
+  box.innerHTML = "";
+  if (!o) return toast("ഇത് ശരിയായ ബാക്കപ്പ് ഫയൽ അല്ല / Not a valid backup file");
+  const n = Object.values(o.records).reduce((a, x) => a + x.length, 0);
+  el("p", { textContent: `${n} രേഖകൾ / records. എങ്ങനെ ചേർക്കണം? / How to add them?` }, box);
+  el("button", { textContent: "Merge / ചേർക്കുക", onclick: () => { box.innerHTML = ""; restore(o, false); } }, box);
+  const rep = el("button", { textContent: "Replace / മാറ്റുക", onclick: () => {
+    if (!rep.dataset.sure) { rep.dataset.sure = 1; rep.textContent = "ഉറപ്പാണോ? വീണ്ടും അമർത്തുക / Tap again: current records are removed"; return; }
+    box.innerHTML = ""; restore(o, true);
+  } }, box);
+  el("button", { textContent: "Cancel / വേണ്ട", onclick: () => box.innerHTML = "" }, box);
+}
+
+// ---- Saved records list: tags, notes, search ----
+let recTag = "all", recOpen = "";
+const starOf = iso => { const t = Date.parse(iso); if (isNaN(t)) return ""; const n = Math.floor(positions(t).mo / (360 / 27)); return `${P.ml.nak[n]} ${P.en.nak[n]}`; };
+const dmy = iso => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
+function allRecords() {
+  return Object.keys(REC_KEYS).flatMap(type => recs(type).map(r => ({ type, r, tag: r.tag || (type === "porutham" ? "vivaham" : type) })));
+}
+function searchText({ type, r }) {
+  const dates = [r.birth, r.when, r.girl, r.boy].filter(Boolean);
+  const stars = type === "porutham" ? [starOf(r.girl), starOf(r.boy)] : [starOf(r.birth || r.when)];
+  return [r.name, r.placeName, ...(r.place || []), ...dates, ...dates.map(dmy), ...stars, r.note].join(" ").toLowerCase();
+}
+function drawRecords() {
+  if (!$("recList")) return;
+  ensureIds();
+  $("recPills").innerHTML = "";
+  [["all", "എല്ലാം / All"], ...Object.entries(TAGS)].forEach(([k, v]) =>
+    el("button", { className: "pill" + (k === recTag ? " on" : ""), textContent: v, onclick: () => { recTag = k; drawRecords(); } }, $("recPills")));
+  const q = $("recFind").value.trim().toLowerCase(), out = $("recList");
+  const found = allRecords().filter(x => (recTag === "all" || x.tag === recTag) && (!q || searchText(x).includes(q)));
+  out.innerHTML = found.length ? "" : "<p>രേഖകൾ ഇല്ല / No records</p>";
+  found.forEach(({ type, r, tag }) => {
+    const card = el("div", { className: "rec" }, out);
+    const when = type === "porutham" ? `${dmy(r.girl)} + ${dmy(r.boy)}` : `${dmy(r.birth || r.when)} ${(r.birth || r.when).slice(11, 16)}`;
+    card.innerHTML = `<b>${esc(r.name)}</b><br><small>${esc(TAGS[type === "porutham" ? "vivaham" : type])} · ${when}${r.placeName ? " · " + esc(r.placeName) : ""}</small>` +
+      (r.note && recOpen !== r.id ? `<br><small>📝 ${esc(r.note)}</small>` : "") + "<br>";
+    const sel = el("select", { onchange: () => { changeRecord(type, r.id, { tag: sel.value }); drawRecords(); } }, card);
+    Object.entries(TAGS).forEach(([k, v]) => sel.add(new Option(v, k, false, k === tag)));
+    el("button", { textContent: "കുറിപ്പ് / Note", onclick: () => { recOpen = recOpen === r.id ? "" : r.id; drawRecords(); } }, card);
+    el("button", { textContent: "തുറക്കുക / Open", onclick: () => openRecord(type, r) }, card);
+    const del = el("button", { textContent: "ഡിലീറ്റ് / Delete", onclick: () => {
+      if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = "വീണ്ടും അമർത്തുക / Tap again"; return; }
+      putList(type, recs(type).filter(x => x.id !== r.id)); showSaved(); drawRecords();
+    } }, card);
+    if (recOpen === r.id) {
+      const area = el("textarea", { rows: 3, value: r.note || "", placeholder: "കുറിപ്പ് / Consultation note" }, card);
+      area.oninput = () => changeRecord(type, r.id, { note: area.value });
+    }
+  });
+}
+function openRecord(type, r) {
+  if (type === "jathakam") {
+    showSaved(); $("savedList").value = r.name; $("open").onclick(); drawJsam();
+    page = 14; drawPages(); $("jSaved").value = r.name; drawJ();
+  } else if (type === "prashnam") {
+    page = 15; drawPages();
+    if (r.country) prPlace(r.country, r.state, r.district);
+    ["prWhen", "prTz", "prLat", "prLon", "prPlaceName", "prAroodha", "prStar", "prTam", "prAsta"].forEach(id => { if (r[id] !== undefined) $(id).value = r[id]; });
+    $("prName").value = r.name; $("prOk").click();
+  } else {
+    page = Number($("match").closest("[id^=page]").id.slice(4)); drawPages();
+    $("girlSaved").value = r.girlSaved || ""; $("boySaved").value = r.boySaved || "";
+    $("girl").value = r.girl; $("boy").value = r.boy; $("poName").value = r.name; drawMatch();
+  }
+  scrollTo(0, 0);
+}
+// save or update a Prashnam / Porutham record under its name
+function keep(type, name, data) {
+  const items = recs(type), old = items.find(x => x.name === name);
+  const rec = { ...old, ...data, name, id: (old && old.id) || newId(), saved: new Date().toISOString() };
+  if (putList(type, [...items.filter(x => x.name !== name), rec])) { toast("✅ സേവ് ചെയ്തു / Saved"); drawRecords(); }
+  else toast("സേവ് ചെയ്യാനായില്ല / Could not save");
+}
+function buildRecordsUI() {
+  const box = el("details", { id: "records" });
+  box.innerHTML = `<summary style="color:#D4AF37;font-weight:700;font-size:1.1rem">സേവ് ചെയ്ത രേഖകൾ, ബാക്കപ്പ് / Saved records, Backup</summary>
+    <p><button id="bkOut">ബാക്കപ്പ് എടുക്കുക / Export Backup</button> <button id="bkCopy">Copy</button>
+    <button id="bkIn">റീസ്റ്റോർ / Import Backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></p>
+    <details><summary>ബാക്കപ്പ് ടെക്സ്റ്റ് ഒട്ടിക്കുക / Paste backup text</summary><textarea id="bkText" rows="4"></textarea><button id="bkPaste">Import</button></details>
+    <div id="restoreAsk"></div>
+    <div id="recPills"></div><p><input id="recFind" type="search" style="width:100%" placeholder="പേര്, നക്ഷത്രം, സ്ഥലം, തീയതി / Name, star, place, date"></p>
+    <div id="recList"></div>`;
+  $("savedList").parentNode.after(box);
+  const json = () => JSON.stringify(backupData());
+  $("bkOut").onclick = () => { const text = json(); sendFile(new Blob([text], { type: "application/json" }), `Thalsamaya_Lagnam_Backup_${new Date().toLocaleDateString("en-CA")}.json`, text); };
+  $("bkCopy").onclick = () => {
+    const text = json();
+    const old = () => { $("bkText").value = text; $("bkText").parentNode.open = true; $("bkText").select(); toast(document.execCommand("copy") ? "✅ Copied" : "ടെക്സ്റ്റ് കോപ്പി ചെയ്യുക / Copy the text"); };
+    navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast("✅ Copied. WhatsApp/Notes-ൽ ഒട്ടിച്ച് സൂക്ഷിക്കുക / Paste it somewhere safe"), old) : old();
+  };
+  $("bkIn").onclick = () => $("bkFile").click();
+  $("bkFile").onchange = () => { const f = $("bkFile").files[0]; if (f) f.text().then(askRestore); $("bkFile").value = ""; };
+  $("bkPaste").onclick = () => askRestore($("bkText").value);
+  $("recFind").oninput = drawRecords;
+
+  // gender, used on the printed summary
+  const g = el("select", { id: "gender" });
+  [["", "ലിംഗം / Gender"], ["പുരുഷൻ / Male"], ["സ്ത്രീ / Female"]].forEach(([v, t]) => g.add(new Option(t || v, v)));
+  g.style.minWidth = "0";
+  $("who").parentNode.insertBefore(g, $("save"));
+  // a new name starts with no gender, so one client's choice is not carried to the next
+  $("who").addEventListener("input", () => { if (g.dataset.for && $("who").value.trim() !== g.dataset.for) { g.value = ""; g.dataset.for = ""; } });
+
+  const pr = el("p", { className: "recSave" });
+  pr.innerHTML = `<input id="prName" placeholder="പൃച്ഛകന്റെ പേര് / Client name"> <button id="prSave">സേവ് / Save</button>`;
+  $("prMsg").before(pr);
+  $("prSave").onclick = () => {
+    const name = $("prName").value.trim();
+    if (!name || !$("prWhen").value) return toast("പേരും സമയവും നൽകുക / Enter name and time");
+    const data = { when: $("prWhen").value, country: $("prCountry").value, state: $("prState").value, district: $("prDistrict").value };
+    ["prWhen", "prTz", "prLat", "prLon", "prPlaceName", "prAroodha", "prStar", "prTam", "prAsta"].forEach(id => data[id] = $(id).value);
+    data.placeName = $("prPlaceName").value || data.district;
+    keep("prashnam", name, data);
+  };
+  const po = el("p", { className: "recSave" });
+  po.innerHTML = `<input id="poName" placeholder="പേര് / Record name"> <button id="poSave">പൊരുത്തം സേവ് / Save</button>`;
+  $("match").before(po);
+  $("poSave").onclick = () => {
+    const girl = $("girl").value, boy = $("boy").value;
+    if (!girl || !boy) return toast("രണ്ടു ജനന സമയവും നൽകുക / Enter both birth times");
+    const name = $("poName").value.trim() || [$("girlSaved").value, $("boySaved").value].filter(Boolean).join(" + ") || `${dmy(girl)} + ${dmy(boy)}`;
+    keep("porutham", name, { girl, boy, girlSaved: $("girlSaved").value, boySaved: $("boySaved").value });
+  };
+}
+
+// ---- Letterheads: up to 3 profiles ----
+const LETTER_NAMES = ["ജ്യോതിഷാലയം / Jyothishalayam", "ക്ഷേത്രം / Temple", "സ്വകാര്യം / Personal"];
+const LETTER_FIELDS = { aName: "name", aTitle: "title", aAddr: "address", aPhone: "phone", aEmail: "email", aHead: "header" };
+function letters() {
+  let s = jget("lagnamLetters", null);
+  if (!s || !Array.isArray(s.list)) {
+    const a = jget("lagnamAstro", {}); // details saved by the earlier version
+    s = { active: 0, list: [{ name: a.name, phone: a.phone, email: a.email }, {}, {}] };
+  }
+  while (s.list.length < 3) s.list.push({});
+  return s;
+}
+const logoCache = {};
+function logoImg(data) {
+  if (!data || !/^data:image\//.test(data)) return null;
+  if (!logoCache[data]) { logoCache[data] = new Image(); logoCache[data].src = data; }
+  return logoCache[data];
+}
+function showLetter() {
+  if (!$("aWhich")) return;
+  const s = letters(), p = s.list[s.active] || {};
+  $("aWhich").innerHTML = "";
+  s.list.slice(0, 3).forEach((x, i) => $("aWhich").add(new Option(`${i + 1}. ${x.name || x.title || LETTER_NAMES[i]}`, i, false, i === s.active)));
+  for (const id in LETTER_FIELDS) $(id).value = p[LETTER_FIELDS[id]] || "";
+  $("aLogoOff").hidden = !p.logo;
+  logoImg(p.logo);
+}
+function editLetter(patch) {
+  const s = letters();
+  s.list[s.active] = { ...s.list[s.active], ...patch };
+  if (!jset("lagnamLetters", s)) toast("സേവ് ചെയ്യാനായില്ല / Could not save");
+  const p = s.list[s.active];
+  jset("lagnamAstro", { name: p.name || "", phone: p.phone || "", email: p.email || "" });
+}
+function astroEvents() {
+  const box = $("astro"), show = $("aShow").parentNode;
+  box.querySelector("p").innerHTML = `<select id="aWhich"></select><br><input id="aName" placeholder="പേര് / Name"> <input id="aTitle" placeholder="സ്ഥാനപ്പേര് / Title">
+    <input id="aAddr" placeholder="വിലാസം / Address"> <input id="aPhone" placeholder="ഫോൺ / Phone"> <input id="aEmail" placeholder="Email">
+    <input id="aHead" placeholder="Header: സ്ഥാപനത്തിന്റെ പേര്"><br>ലോഗോ / Logo: <input type="file" id="aLogo" accept="image/*"> <button id="aLogoOff">ലോഗോ നീക്കുക / Remove logo</button>`;
+  $("aWhich").onchange = () => { const s = letters(); s.active = Number($("aWhich").value); jset("lagnamLetters", s); showLetter(); editLetter({}); drawJ(); };
+  for (const id in LETTER_FIELDS) $(id).onchange = () => { editLetter({ [LETTER_FIELDS[id]]: $(id).value.trim() }); showLetter(); drawJ(); };
+  $("aShow").onchange = () => drawJ();
+  $("aLogo").onchange = () => {
+    const f = $("aLogo").files[0];
+    if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 240 / Math.max(img.width, img.height)), c = el("canvas", { width: img.width * k, height: img.height * k });
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      editLetter({ logo: c.toDataURL("image/png") }); showLetter(); $("aLogo").value = "";
+    };
+    img.src = url;
+  };
+  $("aLogoOff").onclick = () => { editLetter({ logo: "" }); showLetter(); };
+  showLetter();
+}
+function astro() { const s = letters(); return s.list[s.active] || {}; }
+
+// ---- Pariharam: kept with each saved horoscope ----
+let loose = { c: [], t: "" }; // used only when no record is chosen
+const jRecord = () => recs("jathakam").find(r => r.name === $("jSaved").value);
+const remedy = () => { const r = jRecord(); return (r && r.rem) || (r ? { c: [], t: "" } : loose); };
+function setRemedy(v) { const r = jRecord(); if (r) changeRecord("jathakam", r.id, { rem: v }); else loose = v; }
+function showRemedy() {
+  if (!$("remedy")) return;
+  $("remedy").hidden = $("oneBtn").hidden = $("jPdf").hidden;
+  const v = remedy();
+  $("remedy").querySelectorAll("input").forEach(x => x.checked = v.c.includes(x.value));
+  $("remText").value = v.t;
+}
+function remedyLines() {
+  const v = remedy(), r = jRecord(), out = [];
+  if (v.c.length) out.push("പരിഹാരങ്ങൾ: " + v.c.join(", "));
+  if (v.t.trim()) out.push(...v.t.trim().split("\n"));
+  if (r && r.note) out.push("കുറിപ്പ്: " + r.note);
+  return out;
+}
+
+// ---- Canvas helpers for the printed pages ----
+function wrapLines(g, lines, width) {
+  const out = [];
+  lines.forEach(line => {
+    let cur = "";
+    line.split(/\s+/).forEach(word => {
+      const next = cur ? cur + " " + word : word;
+      if (g.measureText(next).width <= width) { cur = next; return; }
+      if (cur) out.push(cur);
+      cur = "";
+      for (const ch of word) { if (g.measureText(cur + ch).width > width) { out.push(cur); cur = ch; } else cur += ch; }
+    });
+    out.push(cur);
+  });
+  return out;
+}
+// text box that shrinks its letters until everything fits
+function fitBox(g, title, lines, x, y, w, h) {
+  g.strokeStyle = "#B8860B"; g.lineWidth = 3; g.strokeRect(x, y, w, h);
+  g.fillStyle = "#B8860B"; g.fillRect(x, y, w, 36);
+  g.fillStyle = "#fff"; g.font = "22px sans-serif"; g.textAlign = "center"; g.fillText(title, x + w / 2, y + 26, w - 10);
+  let size = 26, rows;
+  for (; size > 13; size--) { g.font = `${size}px sans-serif`; rows = wrapLines(g, lines, w - 24); if (rows.length * size * 1.35 <= h - 48) break; }
+  g.font = `${size}px sans-serif`; rows = wrapLines(g, lines, w - 24);
+  const max = Math.floor((h - 48) / (size * 1.35));
+  if (rows.length > max) { rows = rows.slice(0, max); rows[max - 1] += " …"; toast("കുറിപ്പ് നീണ്ടുപോയി; ചുരുക്കുക / Text too long for the page, please shorten"); }
+  g.fillStyle = "#111"; g.textAlign = "left";
+  rows.forEach((t, i) => g.fillText(t, x + 12, y + 42 + size + i * size * 1.35));
+}
+function letterTop(g) {
+  const p = $("aShow").checked ? astro() : {}, img = logoImg(p.logo);
+  const lines = [[p.header, 40, "#7a1f1f"], [[p.name, p.title].filter(Boolean).join(", "), 30, "#111"], [p.address, 22, "#111"], [[p.phone, p.email].filter(Boolean).join("  •  "), 22, "#111"]].filter(l => l[0]);
+  if (!lines.length) lines.push(["തത്സമയ ലഗ്നം JISHA", 40, "#2A0813"]);
+  if (img && img.complete && img.naturalWidth) { const k = 130 / Math.max(img.width, img.height); g.drawImage(img, 60, 45, img.width * k, img.height * k); }
+  let y = 40;
+  g.textAlign = "center";
+  lines.forEach(([t, size, color]) => { y += size * 1.3; g.font = `${size}px sans-serif`; g.fillStyle = color; g.fillText(t, 620, y, img ? 840 : 1100); });
+  g.fillStyle = "#B8860B"; g.fillRect(60, 214, 1120, 5);
+}
+function sheet() {
+  const c = el("canvas", { width: 1240, height: 1754 }), g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 1240, 1754);
+  return [c, g];
+}
+// extra last page of the existing PDFs: letterhead and the pariharam box
+function remedyPage() {
+  const lines = remedyLines();
+  if (!lines.length) return null;
+  const [c, g] = sheet();
+  letterTop(g);
+  g.fillStyle = "#111"; g.font = "28px sans-serif"; g.textAlign = "center";
+  g.fillText($("jSaved").value, 620, 270, 1100);
+  fitBox(g, "പരിഹാരങ്ങൾ / Remedies", lines, 60, 1000, 1120, 680);
+  return c;
+}
+
+// ---- ഒറ്റപ്പേജ് ജാതക സംഗ്രഹം ----
+function onePage(j) {
+  const keepAt = [lat, lon];
+  lat = j.la; lon = j.lo;
+  try {
+    const d = thalaData(j), row = k => String((d.rows.find(r => r[0] === k) || ["", "—"])[1]);
+    const [c, g] = sheet();
+    const text = (s, x, y, size, color, align, max) => { g.font = `${size}px sans-serif`; g.fillStyle = color || "#111"; g.textAlign = align || "left"; g.fillText(s, x, y, max); };
+    g.strokeStyle = "#7a1f1f"; g.lineWidth = 4; g.strokeRect(28, 28, 1184, 1698);
+    letterTop(g);
+    text("ജാതക സംഗ്രഹം / Horoscope Summary", 620, 252, 30, "#7a1f1f", "center");
+    const h = j.h;
+    const info = [["പേര് / Name", h.name], ["ലിംഗം / Gender", row("ലിംഗം")], ["ജനനതീയതി / DOB", row("തീയതി")], ["സമയം / Time", row("സമയം")],
+      ["സ്ഥലം / Place", row("സ്ഥലം")], ["അക്ഷാംശം, രേഖാംശം", `${j.la.toFixed(4)}, ${j.lo.toFixed(4)}`],
+      ["നക്ഷത്രം, പാദം", row("ജന്മനക്ഷത്രം")], ["തിഥി / Thithi", row("തിഥി")], ["വാരം / Varam", row("ആഴ്ച (ഭാരതീയം)")], ["കരണം / Karanam", row("കരണം")],
+      ["നിത്യയോഗം", row("നിത്യയോഗം")], ["ജന്മലഗ്നം / Lagnam", row("ലഗ്നം")], ["ജന്മശിഷ്ടം / Dasha balance", d.balance]];
+    info.forEach(([k, v], i) => {
+      const last = i === 12, x = 60 + (i % 2) * 560, y = 270 + Math.floor(i / 2) * 34, w = last ? 1120 : 560;
+      if (Math.floor(i / 2) % 2 === 0) { g.fillStyle = "#FDF6E3"; g.fillRect(x, y, w, 34); }
+      text(k, x + 8, y + 24, 20, "#7a1f1f", "left", 205); text(v, x + 222, y + 24, 21, "#111", "left", w - 232);
+    });
+    const keys = KEYS.filter(k => k in j.pos);
+    [["രാശി", 1, 110], ["നവാംശം", 9, 650]].forEach(([title, v, x0]) => {
+      const w = 120, y0 = 518;
+      g.strokeStyle = "#2A0813"; g.lineWidth = 2;
+      PLACES.forEach(([r, col], i) => {
+        const x = x0 + (col - 1) * w, y = y0 + (r - 1) * w;
+        g.strokeRect(x, y, w, w);
+        keys.filter(k => varga(j.pos[k], v) === i).forEach((k, m) => text(CODE[KEYS.indexOf(k)], x + 24 + (m % 3) * 36, y + 34 + Math.floor(m / 3) * 30, 25, "#111", "center"));
+      });
+      text(title, x0 + 240, y0 + 250, 34, "#2A0813", "center");
+    });
+    const table = (x, y, widths, rows, rh, size) => rows.forEach((cells, i) => {
+      if (!i) { g.fillStyle = "#F1E3B5"; g.fillRect(x, y, widths.reduce((a, b) => a + b), rh); }
+      let cx = x;
+      cells.forEach((s, n) => { g.strokeStyle = "#999"; g.lineWidth = 1; g.strokeRect(cx, y + i * rh, widths[n], rh); text(s, cx + 6, y + i * rh + rh - 8, size, "#111", "left", widths[n] - 12); cx += widths[n]; });
+    });
+    const later = positions(j.t + 3600000), span = 360 / 27;
+    const grahas = keys.map(k => {
+      const q = j.pos[k], retro = k === "ra" || k === "ke" || (!["la", "su", "mo", "gk"].includes(k) && ((later[k] - q + 540) % 360) < 180);
+      return [FULL.ml[KEYS.indexOf(k)], ML_NAMES[Math.floor(q / 30)], `${Math.floor(q % 30)}° ${String(Math.floor(q * 60 % 60)).padStart(2, "0")}′`,
+        P.ml.nak[Math.floor(q / span)], Math.floor(q / span % 1 * 4) + 1, retro ? "വക്രം" : "—"];
+    });
+    table(60, 1018, [200, 200, 160, 280, 100, 180], [["ഗ്രഹം", "രാശി", "ഡിഗ്രി", "നക്ഷത്രം", "പാദം", "വക്രം"], ...grahas], 31, 21);
+    // running Vimshottari dasha and its apaharams
+    const star = Math.floor(j.pos.mo / span);
+    let from = j.t - (j.pos.mo / span % 1) * D_YEARS[star % 9] * YEAR, n = star % 9;
+    const now = Math.max(Date.now(), j.t);
+    for (let i = 0; i < 30 && from + D_YEARS[n] * YEAR <= now; i++) { from += D_YEARS[n] * YEAR; n = (n + 1) % 9; }
+    let at = from;
+    const subs = Array.from({ length: 9 }, (_, i) => {
+      const s = (n + i) % 9, a = at;
+      at += D_YEARS[n] * D_YEARS[s] / 120 * YEAR;
+      return [(now >= a && now < at ? "▶ " : "") + FULL.ml[D_LORD[s]], at <= j.t ? "—" : day(Math.max(a, j.t)), at <= j.t ? "—" : day(at)];
+    });
+    text(`മഹാദശ: ${FULL.ml[D_LORD[n]]} (${day(Math.max(from, j.t))} – ${day(from + D_YEARS[n] * YEAR)})`, 60, 1420, 21, "#7a1f1f", "left", 500);
+    table(60, 1428, [180, 160, 160], [["അപഹാരം", "മുതൽ", "വരെ"], ...subs], 26, 19);
+    fitBox(g, "പരിഹാരം, കുറിപ്പ് / Remedies, Notes", remedyLines().length ? remedyLines() : [" "], 580, 1406, 600, 282);
+    text("അന്തിമ തീരുമാനത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക / Consult a jyotsyan before deciding", 620, 1714, 20, "#555", "center", 1120);
+    return c;
+  } finally { [lat, lon] = keepAt; }
+}
+
+// A4 PDF, one picture per page (the existing builder, given any list of pages)
+const basePdf = thalaPdf;
+function pdfOf(pages) {
+  const keepPages = thalaPages;
+  thalaPages = pages;
+  try { return basePdf(); } finally { thalaPages = keepPages; }
+}
+thalaPdf = () => { const extra = remedyPage(); return pdfOf(extra ? [...thalaPages, extra] : thalaPages); };
+
+function buildPdfUI() {
+  const box = el("details", { id: "remedy" });
+  box.innerHTML = `<summary>പരിഹാരങ്ങൾ ചേർക്കുക / Add Remedies to PDF</summary>` +
+    REMEDIES.map(r => `<label><input type="checkbox" value="${r}"> ${r}</label>`).join("") +
+    `<textarea id="remText" rows="4" placeholder="വഴിപാടുകൾ, മന്ത്രങ്ങൾ, ഉപദേശം / Offerings, mantras, advice"></textarea>`;
+  $("jPdf").parentNode.before(box);
+  const read = () => setRemedy({ c: [...box.querySelectorAll("input:checked")].map(x => x.value), t: $("remText").value });
+  box.onchange = read;
+  $("remText").oninput = read;
+  const one = el("button", { id: "oneBtn", textContent: "1-Page സംഗ്രഹം / 1-Page Summary PDF" });
+  $("jPdf").parentNode.appendChild(one);
+  const print = el("button", { id: "onePrint", textContent: "പ്രിന്റ് / Print", hidden: true });
+  $("jPdf").parentNode.appendChild(print);
+  one.onclick = () => {
+    const j = jData();
+    if (!j) return toast("ജാതകം തിരഞ്ഞെടുക്കുക / Choose a saved horoscope");
+    const c = onePage(j);
+    let area = $("printArea");
+    if (!area) area = el("div", { id: "printArea" }, document.body);
+    area.innerHTML = "";
+    el("img", { src: c.toDataURL("image/png"), alt: "" }, area);
+    let view = $("onePrev");
+    if (view) view.remove();
+    c.id = "onePrev"; c.style.cssText = "width:100%;margin-top:10px";
+    $("jPdf").parentNode.after(c);
+    print.hidden = !!window.FreeApp; // Android WebView has no printing of its own
+    sendFile(pdfOf([c]), "jathaka-samgraham.pdf");
+  };
+  print.onclick = () => { document.body.classList.add("print1"); window.print(); };
+  addEventListener("afterprint", () => document.body.classList.remove("print1"));
+  const baseDraw = drawJ;
+  drawJ = function () {
+    if ($("onePrev")) $("onePrev").remove();
+    $("onePrint").hidden = true;
+    baseDraw();
+    showRemedy();
+  };
+  $("jSaved").onchange = $("jView").onchange = $("jVarga").onchange = drawJ;
+}
+
+ensureIds();
+buildRecordsUI();
+buildPdfUI();
+astroEvents();
+showSaved();
+showRemedy();
+drawRecords();
 </script>
 <script>
 // the whole page arrived, so this update started fine
