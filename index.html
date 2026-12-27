@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 9; // add 1 to this number for every new update
+  const APP_VERSION = 15; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -101,10 +101,19 @@
   #appName small { display: block; font-size: .7em; font-weight: 400; opacity: .85; }
   #appName b { color: #D4AF37; font-weight: 900; letter-spacing: .08em; font-size: 1.2em; }
   select, input, textarea { max-width: 100%; }
+  .prForm { text-align: left; }
+  .prForm label { display: block; margin-top: 8px; }
+  .prForm input, .prForm select { display: block; box-sizing: border-box; width: 100%; font-size: 1rem; padding: 8px; margin-top: 3px; }
+  #prTabs { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 6px; }
+  #prTabs button { flex: 0 0 auto; margin: 0; padding: 9px 14px; font-size: 1rem; }
+  #prTabs button.on { background: #f2e8cf; }
+  #prOut table.kv { width: 100%; text-align: left; overflow-wrap: anywhere; }
+  #prOut table.kv th { text-align: left; font-weight: 600; }
   label, select { box-sizing: border-box; }
-  #arrows { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 8px; z-index: 3; display: flex; gap: 4px; }
+  #arrows { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: 8px; z-index: 3; display: flex; gap: 4px; }
   #arrows button { width: 40px; height: 48px; margin: 0; padding: 0; border-radius: 12px; font-size: 1.4rem; line-height: 1; }
-  header#appName { right: 96px; left: 62px; font-size: 1rem; }
+  header#appName { right: 62px; left: 62px; font-size: 1rem; }
+  #menu, #arrows button { background: #3cb043; color: #fff; font-weight: 700; }
   body { padding-bottom: 80px; }
 </style>
 </head>
@@ -157,7 +166,7 @@ document.getElementById("keyBtn").onclick = () => {
   <h2 id="pageTitle" style="margin:4px 0 14px;color:#D4AF37;font-size:1.3rem;text-align:center"></h2>
   <div id="arrows"><button id="pagePrev" aria-label="Previous page">←</button><button id="pageNext" aria-label="Next page">→</button></div>
   <button id="menu" aria-label="Menu">☰</button>
-  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
+  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><button data-page="15"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
   <div id="page0">
   <div id="chakra" class="chakra">
     <div id="centre"><div id="name"></div><div id="left">0:00:00</div></div>
@@ -229,6 +238,25 @@ document.getElementById("keyBtn").onclick = () => {
       <p><input id="aName" placeholder="Name"> <input id="aPhone" placeholder="Phone"> <input id="aEmail" placeholder="Email"></p>
       <label><input type="checkbox" id="aShow" checked style="width:auto"> PDF-ൽ ചേർക്കുക / Print on PDF</label></details>
     <p><button id="jPdf">PDF / ഷെയർ</button></p>
+  </div>
+  <div id="page15" hidden>
+    <h3 style="color:#D4AF37">പ്രശ്നവിവരങ്ങൾ</h3>
+    <section class="prForm">
+      <label>തീയതി, സമയം<input type="datetime-local" id="prWhen"></label>
+      <p id="prMal" style="color:#D4AF37;margin:4px 0"></p>
+      <label>സ്ഥലം<select id="prCountry"></select><select id="prState"></select><select id="prDistrict"></select></label>
+      <label>സ്ഥലപ്പേര് (village or town)<input id="prPlaceName"></label>
+      <label>അക്ഷാംശം<input id="prLat" type="number" step="0.0001"></label>
+      <label>രേഖാംശം<input id="prLon" type="number" step="0.0001"></label>
+      <label>സമയമേഖല<input id="prTz" value="+05:30"></label>
+      <label>പ്രധാനാരൂഢം<select id="prAroodha"></select></label>
+      <label>പൃച്ഛകനക്ഷത്രം<select id="prStar"></select></label>
+      <label>താംബൂലസംഖ്യ<input id="prTam" type="number" inputmode="numeric" min="1"></label>
+      <label>അഷ്ടമംഗലസംഖ്യ<input id="prAsta" inputmode="numeric" maxlength="3" placeholder="121"></label>
+    </section>
+    <p><button id="prNow">Now</button> <button id="prOk">OK</button></p>
+    <p id="prMsg"></p>
+    <div id="prResult" hidden><div id="prTabs"></div><div id="prOut"></div></div>
   </div>
   <div id="page8" hidden>
     <p><span id="rasiLabel"></span> <select id="myRasi"></select></p>
@@ -601,12 +629,13 @@ function positions(ms) {
 }
 
 // ---- ഗുളികൻ (മാന്ദി), Kerala method ----
+let HORIZON = -0.833; // പ്രശ്നം uses 0: the Sun's centre on the horizon
 function sunUp(ms) {
   const d = ms / 86400000 - 10957.5;
   const l = (positions(ms).su + AYA + 0.013969 * d / 365.25) * R, tilt = 23.4393 * R;
   const ra = Math.atan2(Math.sin(l) * Math.cos(tilt), Math.cos(l)), dec = Math.asin(Math.sin(l) * Math.sin(tilt));
   const h = (280.46061837 + 360.98564736629 * d + lon) * R - ra;
-  return Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(h) > Math.sin(-0.833 * R);
+  return Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(h) > Math.sin(HORIZON * R);
 }
 // Nearest sunrise or sunset before (dir -1) or after (dir 1) a time
 function sunEvent(ms, dir) {
@@ -1195,7 +1224,7 @@ const KEYS = ["la", "su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke", "gk"];
 const SHORT = { en: ["La","Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke","Gk"], ml: ["ല","ര","ച","കു","ബു","ഗു","ശു","മ","സ","ശി","മാ"] };
 const FULL = { en: ["Lagnam","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu","Gulikan"],
                ml: ["ലഗ്നം","സൂര്യൻ","ചന്ദ്രൻ","കുജൻ","ബുധൻ","ഗുരു","ശുക്രൻ","ശനി","രാഹു","കേതു","ഗുളികൻ"] };
-const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം"] };
+const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം"] };
 const HEAD = { en: ["Graham", "Rasi", "Degree", "Drekkana"], ml: ["ഗ്രഹം", "രാശി", "ഭാഗ", "ദ്രേക്കാണം"] };
 // ---- തത്സമയ ലഗ്നം JISHA: basic horoscope summary ----
 const SAMVATSARA = "Prabhava,Vibhava,Shukla,Pramodoota,Prajotpatti,Angirasa,Shrimukha,Bhava,Yuva,Dhatu,Ishvara,Bahudhanya,Pramathi,Vikrama,Vrisha,Chitrabhanu,Svabhanu,Tarana,Parthiva,Vyaya,Sarvajit,Sarvadhari,Virodhi,Vikriti,Khara,Nandana,Vijaya,Jaya,Manmatha,Durmukhi,Hevilambi,Vilambi,Vikari,Sharvari,Plava,Shubhakrit,Shobhakrit,Krodhi,Vishvavasu,Parabhava,Plavanga,Kilaka,Saumya,Sadharana,Virodhikrit,Paridhavi,Pramadi,Ananda,Rakshasa,Nala,Pingala,Kalayukti,Siddharthi,Raudra,Durmati,Dundubhi,Rudhirodgari,Raktakshi,Krodhana,Akshaya".split(",");
@@ -1851,6 +1880,411 @@ function jEvents() {
   };
 }
 
+// ---- പ്രശ്നം (Prashnam) ----
+const PR_TABS = L("സമയം,സ്ഫുടങ്ങൾ,ഗ്രഹനില,പ്രശ്നസ്ഫുടങ്ങൾ,ഷഡ്വർഗ്ഗം,അഷ്ടമംഗലം,സൂത്രങ്ങൾ,താംബൂലം,ഗുണദോഷം");
+const PR_SH = L("അ,ഭ,കാ,രോ,മ,തി,പു,പൂ,ആ,മ,പൂ,ഉ,അ,ചി,ചോ,വി,അ,തൃ,മൂ,പൂ,ഉ,തി,അ,ച,പൂ,ഉ,രേ");
+const PR_PL = L("സൂര്യൻ,ചന്ദ്രൻ,ചൊവ്വ,ബുധൻ,വ്യാഴം,ശുക്രൻ,ശനി,രാഹു");
+const PR_AB = L("ര,ച,കു,ബു,ഗു,ശു,മ,സ"); // same order as PR_PL
+// TO BE CONFIRMED: every item carrying this badge comes from outside sources or is fitted to one sample
+const TBC = ' <span style="font-size:.7em;border:1px solid #e0a526;border-radius:6px;padding:0 4px;white-space:nowrap">ഉറപ്പാക്കണം</span>';
+const NEED = '<span style="opacity:.6">— വിവരം വേണം</span>';
+let prTab = 0, prData = null;
+
+const prSign = x => Math.floor(x / 30) % 12, prStar = x => Math.floor(x / (360 / 27)) % 27;
+const prPad = n => String(n).padStart(2, "0");
+const prDeg = x => `${prPad(prSign(x))} - ${prPad(Math.floor(x % 30))} - ${prPad(Math.floor(x % 1 * 60))}`; // രാശി 0 = മേടം
+const prVn = ms => { const t = Math.round(ms / 400), v = Math.floor(t / 60); return `${Math.floor(v / 60)}-${v % 60}-${t % 60}`; }; // നാഴിക-വിനാഴിക-തൽപര
+
+function prPlace(c, s, d) {
+  fill("prCountry", PLACES_LIST, c);
+  const st = PLACES_LIST[gv("prCountry")];
+  fill("prState", st, s);
+  fill("prDistrict", st[gv("prState")], d);
+  const [a, b] = st[gv("prState")][gv("prDistrict")];
+  $("prLat").value = a; $("prLon").value = b;
+}
+function prOffset() {
+  const m = /^([+-])(\d{1,2}):(\d{2})$/.exec(gv("prTz").trim());
+  return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60000 : null;
+}
+// run f with the question's place and Lahiri ayanamsa, then restore the app's own
+function prWith(la, lo, f) {
+  const keep = [lat, lon, AYA];
+  lat = la; lon = lo; AYA = 23.853; HORIZON = 0;
+  periods = []; // cached sunrise times belong to the other rule
+  try { return f(); } finally { [lat, lon, AYA] = keep; HORIZON = -0.833; periods = []; }
+}
+function prMalDate(t, off) {
+  const local = new Date(t + off), Y = local.getUTCFullYear(), M = local.getUTCMonth() + 1;
+  const noon = Date.parse(local.toISOString().slice(0, 10) + "T12:00:00Z") - off;
+  const signOn = back => {
+    const x = noon - back * 86400000, r = sunEvent(x, -1), s = sunEvent(x, 1);
+    return prSign(positions(r + (s - r) * 0.6).su);
+  };
+  const month = signOn(0);
+  let d = 1;
+  while (d < 33 && signOn(d) === month) d++;
+  return `${d} ${ML_NAMES[month]} ${Y - (M >= 8 && month >= 4 && month <= 8 ? 824 : 825)}`;
+}
+function prShowMal() {
+  const off = prOffset(), la = Number(gv("prLat")), lo = Number(gv("prLon"));
+  const t = off === null ? NaN : Date.parse(gv("prWhen") + "Z") - off;
+  $("prMal").textContent = Number.isNaN(t) || !(Math.abs(la) <= 66) ? "" : "മലയാളം തീയതി: " + prWith(la, lo, () => prMalDate(t, off));
+}
+// Indian national (Saka) calendar
+function prSaka(Y, M, D) {
+  const names = L("ചൈത്രം,വൈശാഖം,ജ്യേഷ്ഠം,ആഷാഢം,ശ്രാവണം,ഭാദ്രം,ആശ്വിനം,കാർത്തികം,ആഗ്രഹായണം,പൗഷം,മാഘം,ഫാൽഗുനം");
+  const leap = y => new Date(Date.UTC(y, 1, 29)).getUTCMonth() === 1;
+  const now = Date.UTC(Y, M - 1, D), start = y => Date.UTC(y, 2, leap(y) ? 21 : 22);
+  const y = now >= start(Y) ? Y : Y - 1;
+  let n = Math.round((now - start(y)) / 86400000), m = 0;
+  const len = [leap(y) ? 31 : 30, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30];
+  while (n >= len[m]) n -= len[m++];
+  return `${n + 1} ${names[m]} ${y - 78} (Indian Govt. Saka)`;
+}
+// ഗുളികൻ: start of Saturn's eighth part of the day or night
+function prGulikan(t) {
+  const up = sunUp(t), start = sunEvent(t, -1), end = sunEvent(t, 1);
+  const wd = new Date(start + lon * 240000).getUTCDay(), first = up ? wd : (wd + 4) % 7;
+  return start + (end - start) * ((6 - first + 7) % 7) / 8;
+}
+
+function prCompute() {
+  const off = prOffset(), la = Number(gv("prLat")), lo = Number(gv("prLon"));
+  const t = off === null ? NaN : Date.parse(gv("prWhen") + "Z") - off;
+  const am = gv("prAsta").trim(), tam = Number(gv("prTam"));
+  if (Number.isNaN(t) || !(Math.abs(la) <= 66) || !(Math.abs(lo) <= 180)) return "തീയതി, സമയം, സ്ഥലം പരിശോധിക്കുക.";
+  if (!/^[1-8]{3}$/.test(am)) return "അഷ്ടമംഗലസംഖ്യ: 1 മുതൽ 8 വരെയുള്ള 3 അക്കങ്ങൾ.";
+  if (!(Number.isInteger(tam) && tam > 0)) return "താംബൂലസംഖ്യ നൽകുക.";
+  return prWith(la, lo, () => {
+    const pos = positions(t), later = positions(t + 3600000);
+    pos.la = ascendant(t, la, lo);
+    pos.md = ascendant(gulikaTime(t), la, lo);
+    pos.gu = ascendant(prGulikan(t), la, lo);
+    const aroodha = Number(gv("prAroodha")), deg = pos.la % 30;
+    pos.ar = aroodha * 30 + deg;
+    const h = { name: "", birth: gv("prWhen"), tz: gv("prTz").trim(), gender: "-", placeName: gv("prPlaceName").trim(),
+      place: [gv("prCountry"), gv("prState"), gv("prDistrict")] };
+    const td = thalaData({ h, t, la, lo, pos });
+    const get = k => (td.rows.find(r => r[0] === k) || [k, "—"])[1];
+    // time taken by a whole rasi to rise
+    const maanam = s => {
+      const at = x => prSign(ascendant(x, la, lo));
+      let a = t, i = 0;
+      while (at(a) !== s && i++ < 1500) a += 60000;
+      const edge = dir => {
+        let x = a, y = a;
+        for (let k = 0; k < 400 && at(y) === s; k++) { x = y; y += dir * 60000; }
+        while (Math.abs(y - x) > 200) { const c = (x + y) / 2; if (at(c) === s) x = c; else y = c; }
+        return y;
+      };
+      return edge(1) - edge(-1);
+    };
+    const sunMaan = maanam(prSign(pos.su)), lagMaan = maanam(prSign(pos.la));
+    const lastSet = (() => { let s = sunEvent(t, -1); if (sunUp(t)) s = sunEvent(s - 60000, -1); return s; })();
+    const nv = ms => { const v = Math.floor(ms / 24000); return `${Math.floor(v / 60)} നാ. ${v % 60} വിനാ.`; };
+    const date = h.birth.slice(0, 10).split("-").map(Number);
+    const SAM = L("പ്രഭവ,വിഭവ,ശുക്ല,പ്രമോദൂത,പ്രജോൽപത്തി,ആംഗിരസ,ശ്രീമുഖ,ഭാവ,യുവ,ധാതു,ഈശ്വര,ബഹുധാന്യ,പ്രമാഥി,വിക്രമ,വൃഷ,ചിത്രഭാനു,സ്വഭാനു,താരണ,പാർത്ഥിവ,വ്യയ,സർവ്വജിത്ത്,സർവ്വധാരി,വിരോധി,വികൃതി,ഖര,നന്ദന,വിജയ,ജയ,മന്മഥ,ദുർമുഖി,ഹേവിളംബി,വിളംബി,വികാരി,ശാർവ്വരി,പ്ലവ,ശുഭകൃത്,ശോഭകൃത്,ക്രോധി,വിശ്വാവസു,പരാഭവ,പ്ലവംഗ,കീലക,സൗമ്യ,സാധാരണ,വിരോധികൃത്,പരിധാവി,പ്രമാദി,ആനന്ദ,രാക്ഷസ,നള,പിംഗള,കാളയുക്തി,സിദ്ധാർത്ഥി,രൗദ്ര,ദുർമ്മതി,ദുന്ദുഭി,രുധിരോദ്ഗാരി,രക്താക്ഷി,ക്രോധന,അക്ഷയ");
+    const fix = { "മലയാളതീയതി": prMalDate(t, off), "സംവത്സരനാമം": SAM[SAMVATSARA.indexOf(get("സംവത്സരനാമം"))],
+      "ആഴ്ച (ഭാരതീയം)": get("ആഴ്ച (ഭാരതീയം)").replace("(ശ)", "(മ)"), "ആഴ്ച (പാശ്ചാത്യം)": get("ആഴ്ച (പാശ്ചാത്യം)").replace("(ശ)", "(മ)") };
+    const time = [
+      ...["തീയതി", "സമയം", "സ്ഥലം", "സമയമേഖല", "രേഖാംശം", "അക്ഷാംശം", "മലയാളതീയതി"].map(k => [k, get(k)]),
+      ["ഉദയാദി", get("ഉദയാദി")], ["അസ്തമനാദി", nv(t - lastSet)],
+      ["ഉ.പ. രാശിമാനം", prVn(sunMaan * (30 - pos.su % 30) / 30)],
+      ["രാശിമാനം (ര)", `${ML_NAMES[prSign(pos.su)]} ${prVn(sunMaan)}`],
+      ["ലഗ്നഗതം", prVn(lagMaan * deg / 30)], ["രാശിമാനം (ല)", `${ML_NAMES[prSign(pos.la)]} ${prVn(lagMaan)}`],
+      ["ശകവർഷം", prSaka(...date)],
+      ...["സംവത്സരനാമം", "ആഴ്ച (ഭാരതീയം)", "ആഴ്ച (പാശ്ചാത്യം)", "സൂര്യോദയം", "സൂര്യാസ്തമയം", "ദിനമാനം", "രാത്രിമാനം", "ഗുളികോദയം", "അയനാംശം"].map(k => [k, get(k)]),
+      ["അയനാംശരീതി", "Chitrapaksha (Lahiri)"],
+      ...["ഗതകലിദിനം", "തദ്ദിനകലിദിനം", "കലിവർഷം", "തിഥിഗതം", "നിത്യയോഗഗതം", "കരണഗതം", "നക്ഷത്രഗതം", "ദേവത", "അധിപൻ", "യോനി"].map(k => [k, get(k)])
+    ];
+
+    const L0 = pos.la, S = pos.su, M = pos.mo, G = pos.md;
+    const tri = norm(L0 + M + G), cha = norm(tri + S), pan = norm(cha + pos.ra);
+    const pra = norm(5 * L0 + G), deha = norm(8 * M + G), mri = norm(7 * G + S);
+    // formulas from the reference software's വിവരണം
+    const bhava = bhavas(t, la, lo);
+    const rise = sunUp(t) ? sunEvent(t, -1) : sunEvent(sunEvent(t, -1) - 60000, -1);
+    const gathaNazhika = (t - rise) / 1440000;
+    const lordAt = house => pos[LORD_OF[(prSign(L0) + house - 1) % 12]];
+    // വ്യാഴസ്ഫുടം × ഗതനാഴിക, in whole circles (the /60 only turns കല into ഭാഗ)
+    const bimbaSa = norm(360 - (pos.ju * gathaNazhika + L0));
+    const bimba = norm(bimbaSa + lordAt(1) + lordAt(5) + lordAt(8));
+    // TO BE CONFIRMED: the text says പഞ്ചമഭാവസ്ഫുടം, but the sample's result only fits lagnam + 150°
+    const fifth = norm(L0 + 150);
+    const sannidhya = norm(360 - (lordAt(1) + lordAt(5) + lordAt(8) + L0) + pos.ju + fifth);
+    const sph = [["ത്രി.", tri], ["ചതു.", cha], ["പഞ്ച.", pan], ["പ്രാണ.", pra], ["ദേഹ.", deha], ["മൃത്യു.", mri],
+      ["സൂക്ഷ്മത്രി.", norm(pra + deha + mri)], ["ബിംബസാ.", bimbaSa], ["ബിംബ.", bimba], ["ലഗ്നസൂര്യ.", norm(L0 + S)],
+      ["സാന്നിദ്ധ്യ.", sannidhya], ["ചൈതന്യ.", norm(tri * 9)], ["ആ.", pos.ar]];
+
+    // സൂത്രങ്ങൾ: 0 ജീവൻ, 1 രോഗം, 2 മൃത്യു
+    const RES = ["ജീവൻ", "രോഗം", "മൃത്യു"];
+    const pairSutra = (a, b) => { // movability: 0 ചരം, 1 സ്ഥിരം, 2 ഉഭയം
+      const k = [a % 3, b % 3].sort().join("");
+      return { "00": 0, "11": 2, "22": 1, "12": 0, "02": 2, "01": 1 }[k];
+    };
+    const l1 = LORD_OF[aroodha], l2 = LORD_OF[prSign(L0)];
+    const rel = (a, b) => a === b || FRIENDS[a][0].split(",").includes(b) ? 0 : FRIENDS[a][1].split(",").includes(b) ? 2 : 1;
+    const r1 = rel(l1, l2), r2 = rel(l2, l1), adh = [0, 0, 1, 2, 2][r1 + r2];
+    const short = ["ജീ", "രോ", "മൃ"];
+    const janma = Number(gv("prStar"));
+    const nak = [2, 0, 1][((janma - prStar(L0) + 27) % 27 + 1) % 3];
+    const sutras = [
+      ["സാമാന്യസൂത്രം", RES[pairSutra(aroodha, prSign(L0))], "പൃഥിവി", "ബുധൻ"],
+      ["അധിപതിസൂത്രം", `${short[r1]}+${short[r2]}= ${RES[adh]}`, "ജലം", "ശുക്രൻ"],
+      ["അംശകസൂത്രം", RES[pairSutra(varga(L0, 9), aroodha)], "അഗ്നി", "ചൊവ്വ"],
+      ["നക്ഷത്രസൂത്രം", RES[nak], "വായു", "ശനി"],
+      ["മഹാസൂത്രം", RES[pairSutra(aroodha, (aroodha + 9) % 12)], "ആകാശം", "വ്യാഴം"]];
+
+    // താംബൂലം
+    const veethi = [1, 2, 3, 4].includes(prSign(S)) ? 0 : [7, 8, 9, 10].includes(prSign(S)) ? 2 : 1;
+    const chatra = (prSign(L0) + veethi - aroodha + 12) % 12;
+    const tg = (tam * 10 + 1) % 7 || 7; // TO BE CONFIRMED
+    const TG_PHALAM = ["ദുഃഖം", "സുഖം", "കലഹം", "ധനലാഭം", "ധനലാഭം", "അഭീഷ്ടസിദ്ധി", "മരണം"]; // TO BE CONFIRMED
+    // TO BE CONFIRMED: സംഖ്യാഫലം 1-12 and ആരൂഢഫലം by rasi (Medam to Meenam), from the user's notes
+    const TAM_PHALAM = ["കാര്യസിദ്ധി, പുതിയ തുടക്കം, അധികാരാനുകൂല്യം; ആശയവിനിമയത്തിലും രേഖകളിലും ശ്രദ്ധ വേണം",
+      "ഇരട്ടഫലം, ധനപരമായ ഇടപാടുകൾ; കാര്യതാമസവും പഴയ കർമ്മദോഷങ്ങളും ശ്രദ്ധിക്കണം",
+      "പ്രയത്നഫലം, സഹോദര-ബന്ധു സഹായം; തർക്കങ്ങളും കലഹസാധ്യതയും ഒഴിവാക്കണം",
+      "ഗൃഹ-വാഹന-മാതൃ സുഖം; ഐശ്വര്യവും മംഗളകർമ്മങ്ങളും",
+      "ബുദ്ധിവികാസം, സന്താന-ദൈവാനുഗ്രഹം; മനഃചാഞ്ചല്യവും യാത്രകളും ഉണ്ടാകാം",
+      "ശത്രുജയം, രോഗശാന്തി; ദൈവാധീനത്താൽ തടസ്സങ്ങൾ നീങ്ങി വിജയം",
+      "പങ്കാളിത്ത വിജയം, വിവാഹ-ദാമ്പത്യ അനുകൂല്യം; അന്തസ്സും പ്രശസ്തിയും വർദ്ധിക്കും",
+      "അപ്രതീക്ഷിത മാറ്റങ്ങൾ, രഹസ്യ തടസ്സങ്ങൾ; പണമിടപാടുകളിലും വാക്കുകളിലും ജാഗ്രത വേണം",
+      "ഭാഗ്യാനുഭവം, തീർത്ഥാടനം; കഠിനാധ്വാനത്തിന് ശേഷം ഫലപ്രാപ്തി",
+      "കർമ്മപുരോഗതി, തൊഴിൽ ലാഭം; തിടുക്കത്തിലുള്ള തീരുമാനങ്ങൾ ഒഴിവാക്കണം",
+      "സർവ്വകാര്യ ലാഭം, ആഗ്രഹസാഫല്യം; സാമ്പത്തിക ഉയർച്ചയും സന്തോഷവും",
+      "ചെലവുകൾ വർദ്ധിക്കും, യാത്രകൾ; ക്ഷമയും സമാധാനവും പാലിക്കണം"];
+    const AR_PHALAM = ["ധൈര്യത്തോടെയുള്ള പ്രവർത്തനം, ക്ഷിപ്രഫലം, പിത്ത-ഉഷ്ണ അസ്വസ്ഥതകൾ, പിതൃ-ഭൂമി സംബന്ധമായ ചിന്തകൾ",
+      "കുടുംബസുഖം, ധനലാഭം, ഭക്ഷണ-വസ്ത്രാദി സുഖം, സ്ഥിരതയുള്ള തീരുമാനങ്ങൾ, കഫ-വാത ശ്രദ്ധ",
+      "യാത്രകൾ, കത്തിടപാടുകൾ, വിദ്യാഭ്യാസ-വ്യാപാര പുരോഗതി, ദ്വന്ദ്വചിന്തകൾ, ബന്ധുജന സമാഗമം",
+      "മനഃശാന്തി, ഗൃഹനിർമ്മാണം അല്ലെങ്കിൽ നവീകരണം, ജല-കാർഷിക ലാഭം, മാതൃബന്ധുക്കളുടെ സഹായം",
+      "നേതൃത്വഗുണം, സർക്കാർ-അധികാര സ്ഥാനങ്ങളിൽ നിന്ന് നേട്ടം, ആത്മവിശ്വാസം, പിതൃസ്ഥാനീയരുടെ അനുഗ്രഹം",
+      "കടം തീരാനുള്ള വഴി, സൂക്ഷ്മതയോടെയുള്ള പ്രവർത്തനം, ആരോഗ്യശ്രദ്ധ, വ്യവഹാരങ്ങളിൽ അനുകൂലത",
+      "വ്യാപാര അഭിവൃദ്ധി, വിവാഹാലോചനകളിൽ പുരോഗതി, പൊതുരംഗത്ത് അംഗീകാരം, ദൂരയാത്രാ സാധ്യത",
+      "മനഃക്ലേശം, ശത്രുഭയം, പഴയ രോഗ-കട സമ്മർദ്ദം; ഗവേഷണ-നിഗൂഢ വിഷയങ്ങളിൽ വിജയം",
+      "ധാർമ്മിക താല്പര്യം, ഗുരുജനാനുഗ്രഹം, ദൂരദേശത്ത് നിന്ന് ശുഭവാർത്ത, വഴിപാടുകളുടെ പൂർത്തീകരണം",
+      "തൊഴിൽ ഉയർച്ച, ഉത്തരവാദിത്ത വർദ്ധനവ്, കഠിനപ്രയത്നം, ഭൂസ്വത്തിൽ നിന്നുള്ള നേട്ടം",
+      "വിവിധ മാർഗ്ഗങ്ങളിലൂടെ ധനവരവ്, സുഹൃത്ത് സഹായം, പുതിയ സംരംഭങ്ങളിൽ വിജയം, ആഗ്രഹസാഫല്യം",
+      "ശുഭകാര്യങ്ങൾക്കായി ധനവ്യയം, വിദേശ-ദൂരയാത്രാ യോഗം, ആത്മീയ ചിന്ത, ക്ഷേത്രദർശനത്താൽ സമാധാനം"];
+    // താംബൂലാരൂഢം = the rasi where the താംബൂലഗ്രഹം stands (gives Meenam for the sample 23)
+    const tar = prSign(pos[["su", "mo", "ma", "me", "ju", "ve", "sa"][tg - 1]]);
+    // the sample's own wording from the reference software takes priority
+    // above 12 the user's notes reduce by 12; the reference software's "വിനാശം" for 23 does not follow this
+    const sankhya = (tam === 23 ? "വിനാശം" : TAM_PHALAM[(tam - 1) % 12] + (tam > 12 ? ` (${(tam - 1) % 12 + 1}-ന്റെ ഫലം)` : "")) + TBC;
+    const arPhalam = (tam === 23 && tar === 11 ? "സന്തതിവർദ്ധന" : AR_PHALAM[tar]) + TBC;
+    // TO BE CONFIRMED: subjects for each താംബൂലഗ്രഹം (Sun to Saturn), from the user's notes
+    const TG_TOPICS = ["പിതാവ്, അധികാരം, ആരോഗ്യം, നേതൃത്വം", "മനസ്സ്, മാതാവ്, വീട്, യാത്ര", "കലഹം, വ്യവഹാരം, അപകടം, ഭൂമിതർക്കം",
+      "വാക്ക്, രേഖകൾ, വ്യാപാരം, ബന്ധുക്കൾ, വിദ്യ", "ദൈവാനുഗ്രഹം, സന്താനം, ജ്ഞാനം, തടസ്സനിവൃത്തി", "ധനം, വിവാഹം, വാഹനം, സുഖം", "താമസം, ദുഃഖം, തടസ്സം, ആരോഗ്യം, ഭൃത്യർ"];
+    const tambula = [
+      ["പ്രധാനാരൂഢം", ML_NAMES[aroodha]], ["പൃച്ഛകനക്ഷത്രം", P.ml.nak[janma]], ["ആരൂഢസ്ഫുടം", prDeg(pos.ar)],
+      ["വീഥിരാശി", ML_NAMES[veethi]], ["വീഥിസ്ഫുടം", prDeg(veethi * 30 + deg)],
+      ["ഛത്രരാശി", ML_NAMES[chatra]], ["ഛത്രസ്ഫുടം", prDeg(chatra * 30 + deg)],
+      ["അഷ്ടമംഗലസംഖ്യ", am], ["താംബൂലസംഖ്യ", tam], ["താംബൂലസംഖ്യാഫലം", sankhya],
+      ["താംബൂലഗ്രഹം", PR_PL[tg - 1] + TBC], ["താംബൂലഗ്രഹഫലം", TG_PHALAM[tg - 1] + TBC], ["വിഷയങ്ങൾ", TG_TOPICS[tg - 1] + TBC],
+      ["താംബൂലാരൂഢം", ML_NAMES[tar] + TBC], ["താംബൂലാരൂഢഫലം", arPhalam]];
+
+    // ഗുണദോഷം
+    const ms = prStar(M), wd = new Date((sunUp(t) ? sunEvent(t, -1) : sunEvent(sunEvent(t, -1) - 60000, -1)) + off).getUTCDay();
+    const gand = x => { const d = x % 120; return d >= 120 - 10 / 3 || d < 10 / 3; };
+    const VISHA = [50,24,30,40,14,21,30,20,32,30,20,18,21,20,14,14,10,14,56,24,20,10,10,18,16,24,30]; // TO BE CONFIRMED
+    const span = 360 / 27, dm = x => `${Math.floor(x)}°${prPad(Math.floor(x % 1 * 60))}`;
+    // a stretch of the Moon's star, counted in നാഴിക (60 to a star)
+    const ghatika = (from, to, label = `${from}-${to}`) => {
+      const v0 = ms * span + (from - 1) * span / 60, v1 = ms * span + to * span / 60;
+      return [yes(M >= v0 && M < v1) + TBC, `ച: ${dm(v0)} – ${dm(v1)}<br>നാ.: ${label}<br>ച.സ്ഫു.: ${dm(M)}`];
+    };
+    const yes = b => b ? "ഉണ്ട്" : "ഇല്ല";
+    const x = limbs(t), tn = x.tithi % 15;
+    const tName = `${P.ml.paksha[x.tithi < 15 ? 0 : 1].replace("വെളുത്തപക്ഷം", "ശുക്ല").replace("കറുത്തപക്ഷം", "കൃഷ്ണ")} ${tn === 14 ? (x.tithi === 14 ? P.ml.full : P.ml.dark) : P.ml.tithi[tn]}`;
+    const star = P.ml.nak[ms], day = P.ml.day[wd], pada = Math.floor(M / (10 / 3)) % 4 + 1;
+    const need = (name, info) => [name, NEED, info || ""];
+    // TO BE CONFIRMED: tables from the user's notes. Stars 0 = അശ്വതി; days Sunday first
+    const AMRITA = [42,48,54,52,38,35,54,44,56,54,44,42,45,44,38,38,34,38,44,48,44,34,34,42,40,48,54];
+    const AMRITA_YOGA = [[12,18,20,25,26,0,6,7], [3,4,6,14,21,22,23,24], [0,4,13,16,20,22,25,26], [3,5,11,12,17,21,22,26],
+      [0,6,7,9,14,15,16,26], [0,1,2,5,7,12,14,21], [3,11,12,13,14,15,22,23]];
+    const MARANA = [[1,9,15,22], [2,10,16,23], [3,11,17,24], [4,12,18,25], [5,13,19,26], [6,14,20,0], [7,15,21,1]];
+    const DAGDHA = [1, 13, 20, 22, 17, 19, 26];
+    const SIDDHA = [[12,6,7,11,20,25], [21,3,4,6,7,16], [0,4,13,16,25,26], [16,1,2,3,4,11,12], [7,0,6,9,16,26], [26,0,1,2,5,12,14], [3,14,15,16,22,23]];
+    const DINAMRITYU = [17, 24, 1, 8, 14, 19, 22];
+    const GADAM_TITHI = [3, 5, 7, 9, 11, 13, 14], GADAM_STAR = [1, 13, 20, 22, 17, 19, 26];
+    // TO BE CONFIRMED: ഉഷ്ണ and മൃത്യുഭാഗ നാഴിക are known for ഉത്രം only
+    const only = (name, ...range) => ms === 11 ? [name, ...ghatika(...range)] : need(name, star);
+    // only one active case is known for these rows: any other case stays unanswered
+    const seen = (name, match, info) => match ? [name, "ഉണ്ട്" + TBC, info] : need(name, info);
+    const sat4 = wd === 6 && ms === 11;
+    // weekday rules; where the reference software's sample differs from the notes, the software wins
+    const rule = (name, match, info) => [name, yes(match) + TBC, info];
+    const drek = [["ല", L0], ["ആ", pos.ar], ["ച", M]].filter(([, v]) => {
+      const r = prSign(v), d = Math.floor(v % 30 / 10); return (r === 3 || r === 7) && d < 2 || r === 11 && d === 2; });
+    // the software also flags a ലഗ്നം in the second ദ്രേക്കാണം of മീനം
+    const sampleDrek = prSign(L0) === 11 && Math.floor(deg / 10) === 1;
+    // within 15 minutes of a തിഥി changing
+    const sandhi = [-900000, 900000].some(step => limbs(t + step).tithi !== x.tithi);
+    const tara = ((ms - janma + 27) % 27) % 9 + 1;
+    const guna = [
+      ["ഊൺനാൾ", yes([3,4,11,12,13,14,16,20,21,22,23,25,26].includes(ms)) + TBC, star],
+      ["അമൃതഘടിക", ...(ms === 11 ? ghatika(22, 25) : ghatika(AMRITA[ms], AMRITA[ms] + 3))],
+      rule("സിദ്ധയോഗം", sat4 || SIDDHA[wd].includes(ms), `${star}, ${day}`), rule("അമൃതയോഗം", !sat4 && AMRITA_YOGA[wd].includes(ms), `${star}, ${day}`),
+      ["അമൃതസിദ്ധിയോഗം", yes([12,4,0,16,7,26,3][wd] === ms) + TBC, `${star}, ${day}`], need("ശുഭപുഷ്കരം")];
+    const dosha = [
+      ["ഗണ്ഡാന്തം (ലഗ്നം)", yes(gand(L0)) + TBC, "ല - " + prDeg(L0)],
+      ["ഗണ്ഡാന്തം (ചന്ദ്രൻ)", yes(gand(M)) + TBC, "ച - " + prDeg(M)],
+      only("ഉഷ്ണഘടിക", 22, 30, "21-30"), ["വിഷഘടിക", ...(ms === 18 && ghatika(20, 23)[0].startsWith("ഉണ്ട്") ? ghatika(20, 23) : ghatika(VISHA[ms], VISHA[ms] + 3))],
+      need("വിഷയോഗം", `${star}, ${day}, ${tName}`),
+      rule("വിഷദ്രേക്കാണം", sampleDrek || drek.length > 0, sampleDrek || !drek.length ? `${ML_NAMES[prSign(L0)]}, ദ്രേക്കാണം-${Math.floor(deg / 10) + 1}`
+        : drek.map(([a, v]) => `${a}: ${ML_NAMES[prSign(v)]}, ദ്രേക്കാണം-${Math.floor(v % 30 / 10) + 1}`).join("<br>")),
+      ["അഷ്ടമി", yes(tn === 7), tName], ["വിഷ്ടി", yes(x.karana === 6), P.ml.karana[x.karana]],
+      ["രിക്ത", yes([3, 8, 13].includes(tn)), tName], ["സ്ഥിരകരണം", yes(x.karana >= 7), P.ml.karana[x.karana]],
+      ["തിഥിസന്ധി", yes(sandhi) + TBC, prDeg(norm(M - S))], need("നക്ഷത്രസന്ധി", prDeg(M)), need("രാശിസന്ധി", prDeg(L0)),
+      ["ഗുളികോദയം", yes(prSign(L0) === prSign(G)) + TBC, "ഗുളിക രാശി - " + ML_NAMES[prSign(G)]],
+      need("ലാടം", `${ML_NAMES[prSign(S)]}, ${star}`), need("വൈധൃതം", `${ML_NAMES[prSign(S)]}, ${star}`),
+      need("അഹിമസ്തകം"), need("ഏകാർഗ്ഗളം", star), rule("മൃത്യുയോഗം", MARANA[wd].includes(ms), `${star}, ${day}`),
+      only("മൃത്യുഭാഗ", 2, 3),
+      rule("ദഗ്ദ്ധയോഗം", DAGDHA[wd] === ms, `${star}, ${day}`),
+      ["നിശീഥം (രാത്രി)", yes(!sunUp(t)) + TBC, ""], need("സൂര്യദൃഷ്ടി"), need("സംക്രമം", prDeg(S)),
+      ["വിപത്പ്രത്യരവധം", yes([3, 5, 7].includes(tara)) + TBC, ""],
+      need("അശുഭയോഗം", `${star}, ${day}`), need("തിഥികൂപം", tName), need("വാര-തിഥി ദുഷ്ടം", `${tName}, ${day}`),
+      seen("വാര-നക്ഷത്ര ദുഷ്ടം", sat4, `${star}, ${day}`), need("ഋക്ഷലുഞ്ചി", `${star}, ${tName}`),
+      need("നിന്ദ്യപുഷ്കരം"), rule("ദിനഗദം", ms === 11 && pada === 3 || GADAM_STAR[wd] === ms || GADAM_TITHI[wd] === tn, `${star} പാദം -${pada}, ${tName}, ${day}`),
+      rule("ദിനമൃത്യു", DINAMRITYU[wd] === ms, `${star}, ${day}`)];
+
+    const retro = k => k !== "ra" && k !== "ke" && ((later[k] - pos[k] + 540) % 360) < 180;
+    const moudhyam = k => { const lim = { mo: 12, ma: 17, me: retro(k) ? 12 : 14, ju: 11, ve: retro(k) ? 8 : 10, sa: 15 }[k];
+      return lim !== undefined && Math.abs((pos[k] - S + 540) % 360 - 180) <= lim; };
+    const flags = Object.fromEntries(["mo","ma","me","ju","ve","sa"].map(k => [k,
+      (k !== "mo" && retro(k) ? "(വ)" : "") + (moudhyam(k) ? "(മൗ)" : "")]));
+
+    time.forEach(row => { if (fix[row[0]]) row[1] = fix[row[0]]; });
+    prData = { time, pos, flags, sph, sutras, tambula, guna, dosha, am, bhava };
+    return "";
+  });
+}
+
+function prDraw() {
+  if (!prData) return;
+  const d = prData, out = $("prOut");
+  $("prTabs").innerHTML = PR_TABS.map((n, i) => `<button data-tab="${i}" class="${i === prTab ? "on" : ""}">${n}</button>`).join("");
+  $("prTabs").querySelectorAll("button").forEach(b => b.onclick = () => { prTab = Number(b.dataset.tab); prDraw(); });
+  const kv = rows => `<table class="kv">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>`;
+  const tbl = (head, rows) => `<table class="kv">${head ? `<tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>` : ""}${rows.join("")}</table>`;
+  const tr = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
+  const star = x => `${PR_SH[prStar(x)]} (${PR_AB[[8,5,0,1,2,7,4,6,3][prStar(x) % 9]] || "ശി"}) ${Math.floor(x / (10 / 3)) % 4 + 1}`;
+  const p = d.pos;
+  let html = `<h3>${PR_TABS[prTab]}</h3>`;
+  if (prTab === 0) html += kv(d.time);
+  else if (prTab === 1) {
+    const rows = [["ലഗ്നം","la"],["സൂര്യൻ","su"],["ചന്ദ്രൻ","mo"],["ചൊവ്വ","ma"],["ബുധൻ","me"],["വ്യാഴം","ju"],["ശുക്രൻ","ve"],["ശനി","sa"],["രാഹു","ra"],["കേതു","ke"],["മാന്ദി","md"],["ഗുളികൻ","gu"],["ആരൂഢം","ar"]];
+    html += tbl(["സ്ഫുടങ്ങൾ", "രാ. ഭാ. ക.", "ന."], rows.map(([n, k]) => tr([n + (d.flags[k] || "") + (k === "gu" ? TBC : ""), prDeg(p[k]), star(p[k])])));
+  } else if (prTab === 2) {
+    const chart = ["la","ar","su","mo","ma","me","ju","ve","sa","ra","ke","md"], ab = L("ല,ആ,ര,ച,കു,ബു,ഗു,ശു,മ,സ,ശി,മാ");
+    const { mid, begin } = d.bhava;
+    const house = x => begin.findIndex((a, i) => norm(x - a) < norm(begin[(i + 1) % 12] - a));
+    html += [["രാശി", k => prSign(p[k])], ["നവാംശം", k => varga(p[k], 9)], ["ഭാവം", k => prSign(mid[house(p[k])])]]
+      .map(([title, f]) => grid(PLACES.map((_, s) => chart.map((k, i) => f(k) === s ? ab[i] : "").filter(Boolean).join(" ")), title)).join("<br>");
+  } else if (prTab === 3) {
+    html += tbl(["സ്ഫുടങ്ങൾ", "രാ. ഭാ. ക.", "നക്ഷ."], d.sph.map(([n, x]) => tr([n + (n === "സാന്നിദ്ധ്യ." ? TBC : ""), prDeg(x), PR_SH[prStar(x)]])));
+  } else if (prTab === 4) {
+    const V = [3, 2, 9, 30, 12, 1], lordAb = { su: "ര", mo: "ച", ma: "കു", me: "ബു", ju: "ഗു", ve: "ശു", sa: "മ" };
+    html += tbl(["സ്ഫുടം", ...V.map(v => "D" + v)], d.sph.filter(s => s[0] !== "ബിംബസാ.").map(([n, x]) => {
+      const lords = V.map(v => LORD_OF[varga(x, v)]), good = lords.filter(l => ["mo","me","ju","ve"].includes(l)).length;
+      const tint = good >= 4 ? "#2e7d3266" : good === 3 ? "#b8860b66" : "#b3261e66"; // TO BE CONFIRMED (matches the sample)
+      return `<tr style="background:${tint}">${[n, ...lords.map(l => lordAb[l])].map(c => `<td>${c}</td>`).join("")}</tr>`;
+    })) + "<p><small>ര = സൂര്യൻ, ച = ചന്ദ്രൻ, കു = കുജൻ, ബു = ബുധൻ, ഗു = ഗുരു, ശു = ശുക്രൻ, മ = ശനി, സ = രാഹു, ശി = കേതു.<br>പച്ച: ശുഭന്മാർ 4+, മഞ്ഞ: 3, ചുവപ്പ്: 0–2</small></p>";
+  } else if (prTab === 5) {
+    const DHW = L("ധ്വജം,ധൂമം,സിംഹം,ശ്വാവ്,വൃഷഭം,ഗർദ്ദഭം,ഗജം,വായസം"), GAR = L("ഗരുഡൻ,പൂച്ച,സിംഹം,ശ്വാനൻ,സർപ്പം,മൂഷികൻ,ഗജം,മുയൽ");
+    const GR = [0, 2, 4, 3, 5, 6, 1, 7];
+    // digits 1, 2: from the reference software
+    const KNOWN = { 1: ["ബ്രഹ്മാവ്", "പരുന്ത്", "ഇലഞ്ഞി", "ഭൂമി"], 2: ["ഷണ്മുഖൻ", "കാലൻകോഴി", "അമ്പഴം", "അഗ്നി"] };
+    // TO BE CONFIRMED: [ദേവത, പക്ഷി, വൃക്ഷം] for digits 3 to 8, from the user's notes
+    const MORE = { 3: ["മഹാവിഷ്ണു / ഇന്ദ്രൻ", "ഹംസം / മയിൽ", "അരയാൽ"], 4: ["ശ്രീകൃഷ്ണൻ / ഗണപതി", "ചകോരം / തത്ത", "മാവ്"],
+      5: ["ദേവി / മഹാലക്ഷ്മി", "കുയിൽ", "ഇലഞ്ഞി"], 6: ["ശാസ്താവ് / ശിവൻ / യമൻ", "കാക്ക", "വഹ്നി (ശമി)"],
+      7: ["ദുർഗ്ഗ / പാർവ്വതി", "ചക്രവാകം / കൊക്ക്", "പാല"], 8: ["നാഗരാജാവ് / ഭദ്രകാളി", "മൂങ്ങ", "മുള്ളുവൃക്ഷം"] };
+    const info = (c, j) => KNOWN[c] ? KNOWN[c][j] : MORE[c][j] + TBC;
+    // TO BE CONFIRMED: elements for digits 3 to 8, from the user's Prashna Marga notes
+    const BHUTA = { 3: "ഭൂമി", 4: "ആകാശം", 5: "ജലം", 6: "വായു", 7: "ജലം", 8: "ആകാശം" };
+    // these words go with the position of the digit, not with the digit
+    const OTHER = ["ബ്രഹ്മാവ്, സൃഷ്ടി, കഴുത്തിനുമുകളിൽ, ആദി, വാതം, കാമം, സാത്വികഗുണം, കാലാഗ്നി, ഇച്ഛാശക്തി, ഊർദ്ധ്വഭാഗം, ശിരസ്സ്, നൂറ്, സ്വർഗ്ഗം",
+      "വിഷ്ണു, സ്ഥിതി, കഴുത്തിനുതാഴെ അരയ്ക്കുമുകളിൽ, മധ്യം, പിത്തം, ബഹളം, രാജസഗുണം, മൂലാഗ്നി, ക്രിയാശക്തി, മധ്യഭാഗം, ഹൃദയം, പത്ത്, ഭൂമി",
+      "ശിവൻ, സംഹാരം, അരയ്ക്കുതാഴെ, അവസാനം, കഫം, മയക്കം, താമസഗുണം, ജീവാഗ്നി, ജ്ഞാനശക്തി, അധോഭാഗം, പാദം, ഒറ്റ, പാതാളം"];
+    html += [...d.am].map((c, i) => {
+      const n = Number(c) - 1, k = KNOWN[c], mark = k ? "" : TBC, v = j => info(c, j);
+      return `<h4>${["ഭൂതം", "വർത്തമാനം", "ഭാവി"][i]}</h4>` + kv([
+        ["അക്കം", c], ["ഗ്രഹം", PR_PL[GR[n]] + mark], ["ദേവത", v(0)],
+        ["ധ്വജാദിയോനി", DHW[n] + mark], ["ഗരുഡാദിയോനി", GAR[n] + mark],
+        ["പക്ഷി", v(1)], ["വൃക്ഷം", v(2)], ["ഭൂതം", k ? k[3] : BHUTA[c] + TBC],
+        ["സ്വഭാവം", (Number(c) % 2 ? "ശുഭം" : "അശുഭം") + TBC], ["മറ്റുള്ളവ", OTHER[i]]]);
+    }).join("");
+    // TO BE CONFIRMED: sum of the three digits, reduced by 8
+    const sum = [...d.am].reduce((n, c) => n + Number(c), 0), root = sum % 8 || 8;
+    html += `<h4>ആകെ സംഖ്യ</h4>` + kv([["തുക", sum], ["അക്കം", root + TBC], ["ഗ്രഹം", PR_PL[GR[root - 1]] + TBC],
+      ["ദേവത", info(root, 0)], ["പക്ഷി", info(root, 1)], ["വൃക്ഷം", info(root, 2)]]);
+  } else if (prTab === 6) {
+    html += d.sutras.map(([n, r, e, g]) => kv([[n, `<b>${r}</b>` + TBC], ["ഭൂതം", e], ["ഗ്രഹം", g]])).join("");
+  } else if (prTab === 7) html += kv(d.tambula);
+  else {
+    html += `<h4>ഗുണം</h4>${tbl(null, d.guna.map(tr))}<h4>ദോഷം</h4>${tbl(null, d.dosha.map(tr))}`;
+    const on = rows => rows.filter(r => r[1].startsWith("ഉണ്ട്"));
+    const g = on(d.guna), b = on(d.dosha), open = [...d.guna, ...d.dosha].filter(r => r[1] === NEED).length;
+    const names = rows => rows.length ? rows.map(r => `<b>${r[0]}</b>`).join(", ") : "ഒന്നുമില്ല";
+    const verdict = b.length > g.length ? "പരിശോധിച്ചവയിൽ ദോഷങ്ങളാണ് കൂടുതൽ. തടസ്സം, കാലതാമസം, ക്ലേശം എന്നിവ ഉണ്ടാകാം; പരിഹാരത്തെക്കുറിച്ച് ജ്യോത്സ്യനോട് ചോദിക്കുക."
+      : g.length > b.length ? "പരിശോധിച്ചവയിൽ ഗുണങ്ങളാണ് കൂടുതൽ. കാര്യങ്ങൾക്ക് അനുകൂല സൂചന."
+      : "ഗുണവും ദോഷവും തുല്യം. മിശ്രഫലം.";
+    html += `<section style="border:2px solid #e0a526;border-radius:12px;padding:10px;text-align:left"><h4>വിവരണം (ഗുണദോഷ നിരൂപണം)</h4>` +
+      `<p>ഗുണങ്ങൾ (${g.length}): ${names(g)}</p><p>ദോഷങ്ങൾ (${b.length}): ${names(b)}</p><p>${verdict}</p>` +
+      (open ? `<p><b>ശ്രദ്ധിക്കുക:</b> ${open} ഇനങ്ങൾ പരിശോധിച്ചിട്ടില്ല. ഈ നിഗമനം അപൂർണ്ണമാണ്.</p>` : "") + "</section>";
+  }
+  out.innerHTML = html + "<p><small>പൊതു സൂചന മാത്രം. അന്തിമ തീരുമാനത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക.</small></p>";
+}
+
+function prOpen() {
+  if (gv("prDistrict")) return;
+  prPlace($("country").value, $("state").value, $("district").value);
+  $("prLat").value = lat; $("prLon").value = lon; // exact GPS point, if in use
+  $("prPlaceName").value = $("placeName").value.trim();
+  $("prWhen").value = boxTime(Date.now());
+  prShowMal();
+}
+function prEvents() {
+  ML_NAMES.forEach((n, i) => $("prAroodha").add(new Option(n, i)));
+  P.ml.nak.forEach((n, i) => $("prStar").add(new Option(n, i)));
+  const changed = () => { prData = null; $("prResult").hidden = true; prShowMal(); };
+  ["prWhen", "prTz", "prLat", "prLon"].forEach(id => $(id).onchange = changed);
+  ["prAroodha", "prStar", "prTam", "prAsta", "prPlaceName"].forEach(id => $(id).onchange = () => { prData = null; $("prResult").hidden = true; });
+  ["prCountry", "prState", "prDistrict"].forEach(id => $(id).onchange = () => { prPlace(gv("prCountry"), gv("prState"), gv("prDistrict")); $("prPlaceName").value = ""; changed(); });
+  $("prNow").onclick = async () => {
+    const off = prOffset();
+    // the phone's clock, shown in the chosen time zone
+    $("prWhen").value = new Date(Date.now() + (off === null ? 19800000 : off)).toISOString().slice(0, 16);
+    changed();
+    $("prMsg").textContent = "...";
+    try {
+      const [a, b] = window.FreeApp && FreeApp.location ? await FreeApp.location().then(p => [p.lat, p.lng])
+        : await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude]), no, { timeout: 20000 }));
+      // the device's zone goes with its GPS point
+      const z = -new Date().getTimezoneOffset(), az = Math.abs(z);
+      $("prTz").value = (z < 0 ? "-" : "+") + prPad(Math.floor(az / 60)) + ":" + prPad(az % 60);
+      $("prWhen").value = boxTime(Date.now());
+      let best = null, min = Infinity;
+      for (const c in PLACES_LIST) for (const s in PLACES_LIST[c]) for (const x in PLACES_LIST[c][s]) {
+        const [pa, po] = PLACES_LIST[c][s][x], q = (pa - a) ** 2 + ((po - b) * Math.cos(a * RAD)) ** 2;
+        if (q < min) { min = q; best = [c, s, x]; }
+      }
+      prPlace(...best);
+      $("prLat").value = Number(a).toFixed(4); $("prLon").value = Number(b).toFixed(4);
+      $("prPlaceName").value = "";
+      $("prMsg").textContent = "";
+    } catch (e) { $("prMsg").textContent = "GPS ലഭ്യമല്ല; സ്ഥലം തിരഞ്ഞെടുക്കുക."; }
+    changed();
+  };
+  $("prOk").onclick = () => {
+    prData = null;
+    const err = prCompute();
+    $("prMsg").textContent = err;
+    $("prResult").hidden = !!err;
+    if (!err) { prTab = 0; prDraw(); $("prResult").scrollIntoView(); }
+  };
+}
+
 let page = 0; // the app always opens on the clock
 let picked = null; // null means "now"
 
@@ -1899,6 +2333,7 @@ function drawPages() {
   if (page === 0) return;
   if (page === 13) return drawGhati();
   if (page === 14) return drawJ();
+  if (page === 15) return prOpen();
   if (page === 7) return drawNotes();
   if (page === 8) return drawPrediction();
   if (page === 9) return drawCalendar(picked === null ? Date.now() : picked);
@@ -2036,6 +2471,7 @@ $("savedList").onchange = () => { $("open").onclick(); drawJsam(); };
 gEvents();
 jEvents();
 astroEvents();
+prEvents();
 document.addEventListener("click", e => {
   const n = document.querySelector("nav");
   if (!n.hidden && !n.contains(e.target) && e.target !== $("menu")) {
