@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 15; // add 1 to this number for every new update
+  const APP_VERSION = 23; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -114,6 +114,8 @@
   #arrows button { width: 40px; height: 48px; margin: 0; padding: 0; border-radius: 12px; font-size: 1.4rem; line-height: 1; }
   header#appName { right: 62px; left: 62px; font-size: 1rem; }
   #menu, #arrows button { background: #3cb043; color: #fff; font-weight: 700; }
+  #table { width: 100%; font-size: 0.85rem; overflow-wrap: anywhere; }
+  #table th, #table td { padding-left: 2px; padding-right: 2px; }
   body { padding-bottom: 80px; }
 </style>
 </head>
@@ -122,13 +124,23 @@
   <h2>തത്സമയ ലഗ്നം <span style="color:#D4AF37">JISHA</span></h2>
   <p>ആക്ടിവേഷൻ / Activation</p>
   <p>Device code:<br><b id="devCode" style="font-size:1.5rem;color:#D4AF37;user-select:all"></b></p>
-  <p>Send this code to the seller and paste the key here.</p>
+  <p>കീ ഇവിടെ പേസ്റ്റ് ചെയ്യുക / Paste the key here.</p>
   <textarea id="keyIn" rows="6" style="width:100%;box-sizing:border-box"></textarea>
   <p><button id="keyBtn" style="font-size:1.2rem;padding:10px 30px">Activate</button></p>
   <p id="keyMsg"></p>
+  <div id="sellerCard" style="max-width:360px;margin:16px auto;padding:16px;border:2px solid #D4AF37;border-radius:16px;background:#fff;color:#12343b">
+    <p style="margin:0 0 6px">☝️ Send this device code to the seller<br>ഈ കോഡ് വിൽപ്പനക്കാരന് അയയ്ക്കുക</p>
+    <p style="margin:6px 0;color:#777">or / അല്ലെങ്കിൽ</p>
+    <p style="margin:6px 0">For an activation key, contact<br><b style="font-size:1.4rem;user-select:all">+91 98476 61275</b></p>
+    <a id="waSeller" href="https://wa.me/919847661275" target="_blank" rel="noopener" style="display:inline-block;margin:4px;padding:10px 22px;border-radius:24px;color:#fff;font-weight:700;text-decoration:none;background:#1f8f4e">WhatsApp</a>
+    <a href="tel:+919847661275" style="display:inline-block;margin:4px;padding:10px 22px;border-radius:24px;color:#fff;font-weight:700;text-decoration:none;background:#00695c">📞 Call</a>
+  </div>
 </div>
 <script>
 (() => {
+document.getElementById("waSeller").onclick = e => {
+  e.currentTarget.href = "https://wa.me/919847661275?text=" + encodeURIComponent("JISHA device code: " + document.getElementById("devCode").textContent);
+};
 function power(b, e, m) { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
 // turns a device code into a 960-bit number
 function digest(code) {
@@ -198,7 +210,7 @@ document.getElementById("keyBtn").onclick = () => {
     <p id="jsTime"></p>
   </div>
   <div id="jsam" hidden style="border:2px solid #e0a526;border-radius:12px;padding:8px;margin-bottom:12px;line-height:1.7"></div>
-  <div id="page1" hidden><div class="chakra" id="rasi"></div><table id="table"></table></div>
+  <div id="page1" hidden><div class="chakra" id="rasi"></div><table id="table"></table><div id="pancha"></div><div id="angas"></div></div>
   <div id="page3" hidden><div id="liveClock" style="font:700 2.4rem monospace;margin:8px"></div><div id="nazhika" style="border:2px solid #e0a526;border-radius:12px;padding:10px;margin:8px 0"></div><table id="panch"></table></div>
   <div id="page4" hidden><div id="blocks"></div></div>
   <div id="page5" hidden><div id="horaNow" style="border:3px solid #e0a526;border-radius:12px;padding:12px;margin-bottom:12px"></div><div id="horaList"></div></div>
@@ -1222,10 +1234,10 @@ function drawMatch() {
 // ---- രാശി and നവാംശം pages ----
 const KEYS = ["la", "su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke", "gk"];
 const SHORT = { en: ["La","Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke","Gk"], ml: ["ല","ര","ച","കു","ബു","ഗു","ശു","മ","സ","ശി","മാ"] };
-const FULL = { en: ["Lagnam","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu","Gulikan"],
-               ml: ["ലഗ്നം","സൂര്യൻ","ചന്ദ്രൻ","കുജൻ","ബുധൻ","ഗുരു","ശുക്രൻ","ശനി","രാഹു","കേതു","ഗുളികൻ"] };
+const FULL = { en: ["Lagnam","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu","Mandi"],
+               ml: ["ലഗ്നം","സൂര്യൻ","ചന്ദ്രൻ","കുജൻ","ബുധൻ","ഗുരു","ശുക്രൻ","ശനി","രാഹു","കേതു","മാന്ദി"] };
 const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം"] };
-const HEAD = { en: ["Graham", "Rasi", "Degree", "Drekkana"], ml: ["ഗ്രഹം", "രാശി", "ഭാഗ", "ദ്രേക്കാണം"] };
+const HEAD = { en: ["Graham", "Rasi", "Degree", "Drekkana", "Nakshatra"], ml: ["ഗ്രഹം", "രാശി", "ഭാഗ", "ദ്രേക്കാണം", "നക്ഷത്രം"] };
 // ---- തത്സമയ ലഗ്നം JISHA: basic horoscope summary ----
 const SAMVATSARA = "Prabhava,Vibhava,Shukla,Pramodoota,Prajotpatti,Angirasa,Shrimukha,Bhava,Yuva,Dhatu,Ishvara,Bahudhanya,Pramathi,Vikrama,Vrisha,Chitrabhanu,Svabhanu,Tarana,Parthiva,Vyaya,Sarvajit,Sarvadhari,Virodhi,Vikriti,Khara,Nandana,Vijaya,Jaya,Manmatha,Durmukhi,Hevilambi,Vilambi,Vikari,Sharvari,Plava,Shubhakrit,Shobhakrit,Krodhi,Vishvavasu,Parabhava,Plavanga,Kilaka,Saumya,Sadharana,Virodhikrit,Paridhavi,Pramadi,Ananda,Rakshasa,Nala,Pingala,Kalayukti,Siddharthi,Raudra,Durmati,Dundubhi,Rudhirodgari,Raktakshi,Krodhana,Akshaya".split(",");
 const gv = id => $(id).value;
@@ -2174,7 +2186,11 @@ function prDraw() {
   if (prTab === 0) html += kv(d.time);
   else if (prTab === 1) {
     const rows = [["ലഗ്നം","la"],["സൂര്യൻ","su"],["ചന്ദ്രൻ","mo"],["ചൊവ്വ","ma"],["ബുധൻ","me"],["വ്യാഴം","ju"],["ശുക്രൻ","ve"],["ശനി","sa"],["രാഹു","ra"],["കേതു","ke"],["മാന്ദി","md"],["ഗുളികൻ","gu"],["ആരൂഢം","ar"]];
-    html += tbl(["സ്ഫുടങ്ങൾ", "രാ. ഭാ. ക.", "ന."], rows.map(([n, k]) => tr([n + (d.flags[k] || "") + (k === "gu" ? TBC : ""), prDeg(p[k]), star(p[k])])));
+    // കുന്ദം, തിഥി, നിത്യയോഗം and പഞ്ചസ്ഫുടങ്ങൾ, in the order of the reference software
+    const points = [["കുന്ദം", norm(p.la * 81)], ["തിഥി", norm(p.mo - p.su)], ["നിത്യയോഗം", norm(p.su + p.mo)]];
+    const line = ([n, x]) => tr([n, prDeg(x), star(x)]);
+    html += tbl(["സ്ഫുടങ്ങൾ", "രാ. ഭാ. ക.", "ന."], rows.map(([n, k]) => tr([n + (d.flags[k] || "") + (k === "gu" ? TBC : ""), prDeg(p[k]), star(p[k])])).concat(points.map(line)));
+    html += `<h4>പഞ്ചസ്ഫുടങ്ങൾ</h4>` + tbl(null, panchaPoints(p.su).map(([n, , x]) => line([n, x])));
   } else if (prTab === 2) {
     const chart = ["la","ar","su","mo","ma","me","ju","ve","sa","ra","ke","md"], ab = L("ല,ആ,ര,ച,കു,ബു,ഗു,ശു,മ,സ,ശി,മാ");
     const { mid, begin } = d.bhava;
@@ -2362,8 +2378,63 @@ function drawPages() {
     const retro = i > 2 && i < 8 && ((next[k] - pos[k] + 540) % 360) < 180;
     const mins = Math.floor(deg % 1 * 60);
     return `<tr><td>${FULL[lang][i]}${retro ? (lang === "ml" ? " (വ)" : " (R)") : ""}</td><td>${names[sign]}</td>` +
-      `<td>${Math.floor(deg)}° ${mins}′</td><td>${names[(sign + 4 * Math.floor(deg / 10)) % 12]}</td></tr>`;
-  }).join("");
+      `<td>${Math.floor(deg)}° ${mins}′</td><td>${names[(sign + 4 * Math.floor(deg / 10)) % 12]}</td>` +
+      `<td>${P[lang].nak[Math.floor(pos[k] / (360 / 27)) % 27]}<br><small>${lang === "ml" ? "പാദം" : "Pada"} ${Math.floor(pos[k] / (10 / 3)) % 4 + 1}</small></td></tr>`;
+  }).join("") + [["കുന്ദം", "Kunda", norm(pos.la * 81)], ["തിഥി", "Tithi", norm(pos.mo - pos.su)], ["നിത്യയോഗം", "Nitya yoga", norm(pos.su + pos.mo)]]
+    .map(([ml, en, x]) => sphutaRow(lang === "ml" ? ml : en, x, names)).join("");
+  drawPancha(pos.su);
+  drawAngas(now);
+}
+// കുന്ദം, തിഥി and നിത്യയോഗം sphutas as more rows of the രാശി table
+function sphutaRow(label, x, names) {
+  const sign = Math.floor(x / 30), deg = x % 30;
+  return `<tr><td>${label}</td><td>${names[sign]}</td><td>${Math.floor(deg)}° ${Math.floor(deg % 1 * 60)}′</td>` +
+    `<td>${names[(sign + 4 * Math.floor(deg / 10)) % 12]}</td>` +
+    `<td>${P[lang].nak[Math.floor(x / (360 / 27)) % 27]}<br><small>${lang === "ml" ? "പാദം" : "Pada"} ${Math.floor(x / (10 / 3)) % 4 + 1}</small></td></tr>`;
+}
+// പഞ്ചസ്ഫുടങ്ങൾ from the Sun, as in the reference software (ധൂമം = സൂര്യൻ + 133°)
+function panchaPoints(su) {
+  const dhooma = norm(su + 133), vyati = norm(360 - dhooma), paridhi = norm(vyati + 180), indra = norm(360 - paridhi), upa = norm(indra + 17);
+  return [["ധൂമം", "Dhooma", dhooma], ["വ്യതീപാതം", "Vyatipata", vyati], ["പരിധി", "Paridhi", paridhi],
+    ["ഇന്ദ്രധനുസ്", "Indradhanus", indra], ["ഉപകേതു", "Upaketu", upa]];
+}
+function drawPancha(su) {
+  const ml = lang === "ml";
+  // lords from അശ്വതി, repeating every nine stars
+  const lords = ["ശി", "ശു", "ര", "ച", "കു", "സ", "ഗു", "മ", "ബു"], en = ["Ke", "Ve", "Su", "Mo", "Ma", "Ra", "Ju", "Sa", "Me"];
+  const rows = panchaPoints(su);
+  $("pancha").innerHTML = `<h3>${ml ? "പഞ്ചസ്ഫുടങ്ങൾ" : "Pancha sphutas"}</h3><table style="width:100%;text-align:left">` +
+    rows.map(([m, e, x]) => { const n = Math.floor(x / (360 / 27)) % 27;
+      return `<tr><td>${ml ? m : e}</td><td>${prDeg(x)}</td><td>${ml ? PR_SH[n] : P.en.nak[n]} (${(ml ? lords : en)[n % 9]})</td></tr>`; }).join("") +
+    `</table><p><small>${ml ? "രാശി - ഭാഗ - കല. (വ) = വക്രം" : "Sign - degree - minute. (R) = retrograde"}</small></p>`;
+}
+// തിഥി, നിത്യയോഗം, കരണം of the shown moment, under the രാശി table
+function drawAngas(now) {
+  const ml = lang === "ml", tr = (a, b) => ml ? a : b;
+  const x = limbs(now), tn = x.tithi % 15, names = ml ? ML_NAMES : NAMES, planet = i => FULL[lang][i];
+  const until = key => {
+    let a = now, b = now;
+    while (limbs(b)[key] === x[key] && b - now < 2 * 86400000) { a = b; b += 1800000; }
+    while (b - a > 30000) { const m = (a + b) / 2; if (limbs(m)[key] === x[key]) a = m; else b = m; }
+    return new Date(b).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+  };
+  // TO BE CONFIRMED: groups, lords and good/bad follow the usual panchangam lists
+  const flag = ml ? TBC : TBC.replace("ഉറപ്പാക്കണം", "to confirm");
+  const q = positions(now), yogi = norm(q.su + q.mo + 93 + 1 / 3), avayogi = norm(yogi + 186 + 2 / 3);
+  const point = d => { const n = Math.floor(d / (360 / 27)); return `${planet(D_LORD[n % 9])}, ${P[lang].nak[n]}`; };
+  const tLord = x.tithi === 29 ? 8 : x.tithi === 14 ? 7 : tn % 8 + 1;
+  const group = (ml ? ["നന്ദ", "ഭദ്ര", "ജയ", "രിക്ത", "പൂർണ്ണ"] : ["Nanda", "Bhadra", "Jaya", "Rikta", "Purna"])[tn % 5];
+  const dag = tn === 14 ? tr("ഇല്ല", "None") : DAGDHA[tn].split(" ").map(n => names[n]).join(", ");
+  const bad = [0, 5, 8, 9, 12, 14, 16, 18, 26].includes(x.yoga), moving = x.karana < 7;
+  const card = (title, value, rows) => `<table style="width:100%;text-align:left;margin-top:10px"><tr><th colspan="2">${title}: ${value}</th></tr>` +
+    rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("") + "</table>";
+  $("angas").innerHTML =
+    card(tr("തിഥി", "Tithi"), tithiText(x.tithi), [[tr("വിഭാഗം", "Group"), group + flag], [tr("അധിപൻ", "Lord"), planet(tLord) + flag],
+      [tr("ദഗ്ദ്ധരാശി", "Dagdha rasi"), dag + flag], [tr("അവസാനിക്കുന്നത്", "Ends"), until("tithi")]]) +
+    card(tr("നിത്യയോഗം", "Nitya yoga"), P[lang].yoga[x.yoga], [[tr("സ്വഭാവം", "Nature"), (bad ? tr("അശുഭം", "Inauspicious") : tr("ശുഭം", "Auspicious")) + flag],
+      [tr("യോഗി", "Yogi"), point(yogi)], [tr("അവയോഗി", "Avayogi"), point(avayogi)], [tr("അവസാനിക്കുന്നത്", "Ends"), until("yoga")]]) +
+    card(tr("കരണം", "Karana"), P[lang].karana[x.karana], [[tr("വിഭാഗം", "Type"), moving ? tr("ചരകരണം", "Movable") : tr("സ്ഥിരകരണം", "Fixed")],
+      [tr("അധിപൻ", "Lord"), moving ? planet(x.karana + 1) + flag : "—"], [tr("അവസാനിക്കുന്നത്", "Ends"), until("half")]]);
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => { page = Number(b.dataset.page); document.querySelector("nav").hidden = true; drawPages(); });
 $("birth").onchange = () => { drawDasha(); drawJsam(); };
@@ -2750,14 +2821,34 @@ setInterval(update, 500);
   <p><button id="aboutShare">📤 ഷെയർ / Share</button></p>
   <p id="aboutMsg"></p>
   <p><small>ഫലങ്ങൾ പൊതുവായ സൂചനകളാണ്.<br>Readings are general guidance only.</small></p>
+  <p><button id="deacBtn" style="background:#b3261e;color:#fff">ഡീആക്ടിവേറ്റ് / Deactivate</button></p>
+  <div id="deacBox" hidden>
+    <p>പാസ്‌വേഡ് / Password<br><input type="password" id="deacPass" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px"></p>
+    <p><button id="deacOk" style="background:#b3261e;color:#fff">ഉറപ്പിക്കുക / Confirm</button></p>
+    <p id="deacMsg"></p>
+  </div>
   <p><button id="aboutClose">അടയ്ക്കുക / Close</button></p>
 </div>
 <script>
 // ---- About box ----
 (() => {
   const open = url => window.FreeApp && FreeApp.open ? FreeApp.open(url) : (location.href = url);
-  $("aboutItem").onclick = () => { document.querySelector("nav").hidden = true; $("aboutMsg").textContent = ""; $("about").hidden = false; };
+  $("aboutItem").onclick = () => { document.querySelector("nav").hidden = true; $("aboutMsg").textContent = ""; $("deacBox").hidden = true; $("deacPass").value = $("deacMsg").textContent = ""; $("about").hidden = false; };
   $("aboutClose").onclick = () => { $("about").hidden = true; };
+  $("deacBtn").onclick = () => { $("deacBox").hidden = false; $("deacPass").focus(); };
+  // removes the activation key only; saved charts and notes stay
+  $("deacOk").onclick = () => {
+    if ($("deacPass").value.replace(/\s/g, "") !== "01000100010001010101011001010101") {
+      $("deacMsg").textContent = "തെറ്റായ പാസ്‌വേഡ് / Wrong password";
+      return;
+    }
+    try {
+      localStorage.removeItem("jishaKey");
+      localStorage.setItem("lagnamAlerts", "0");
+    } catch (e) {}
+    if (window.FreeApp && FreeApp.cancelNotification) for (let i = 0; i < 48; i++) FreeApp.cancelNotification(5000 + i);
+    location.reload();
+  };
   $("aboutCall").onclick = () => open("tel:+919847661275");
   $("aboutWa").onclick = () => open("https://wa.me/919847661275");
   $("aboutShare").onclick = () => {
