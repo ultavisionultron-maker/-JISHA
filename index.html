@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 39; // add 1 to this number for every new update
+  const APP_VERSION = 41; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -181,6 +181,18 @@ select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])
 select option, select optgroup { background: #12343b; color: #f2e8cf; }
 input::placeholder, textarea::placeholder { color: #f2e8cf99; }
 </style>
+<style>
+/* My Note as a book: one page, red outer cover */
+#book { position: relative; height: 55vh; perspective: 1400px; background: #8e1b1b; padding: 8px 10px 8px 6px; border-radius: 4px 12px 12px 4px; box-shadow: 0 8px 18px #0008; }
+#note { box-sizing: border-box; width: 100%; height: 100%; resize: none; font-size: 1.1rem; line-height: 30px; padding: 8px 12px 8px 22px; border: 0 !important; border-radius: 2px 6px 6px 2px; color: #222 !important; color-scheme: light !important;
+  background: linear-gradient(90deg, #0003, #0000 18px), repeating-linear-gradient(#fbf5e3 0 29px, #cbbf9d 29px 30px) !important; background-attachment: local !important; }
+#note::placeholder { color: #776 !important; }
+#cover { position: absolute; inset: 0; z-index: 2; cursor: pointer; transform-origin: left center; backface-visibility: hidden; transition: transform .8s ease, visibility 0s;
+  background: linear-gradient(90deg, #5c0d0d 0 16px, #c62828 17px, #a31d1d); border-radius: 4px 12px 12px 4px; }
+#cover span { position: absolute; top: 18px; right: 18px; color: #ffe08a; font: 700 1.6rem Georgia, serif; border-bottom: 2px solid; }
+#book.open #cover { transform: rotateY(-180deg); visibility: hidden; transition: transform .8s ease, visibility 0s .8s; }
+.noteLeaf { position: absolute; inset: 8px 10px 8px 6px; overflow: hidden; z-index: 1; pointer-events: none; transform-origin: left center; backface-visibility: hidden; background: #fbf5e3; color: #222; text-align: left; white-space: pre-wrap; font-size: 1.1rem; line-height: 30px; padding: 8px 12px 8px 22px; box-shadow: 4px 0 12px #0006; }
+</style>
 </head>
 <body>
 <div id="lock" style="position:fixed;inset:0;z-index:100;background:#0D1117;color:#f2e8cf;padding:24px;overflow:auto;text-align:center">
@@ -353,7 +365,7 @@ document.getElementById("keyBtn").onclick = () => {
   </div>
   <div id="page7" hidden>
     <p id="noteTabs"></p>
-    <textarea id="note" style="box-sizing:border-box;width:100%;height:55vh;font-size:1.1rem;padding:10px"></textarea>
+    <div id="book"><textarea id="note"></textarea><div id="cover" role="button" tabindex="0" aria-label="Open my note"><span>My Note</span></div></div>
     <p><span id="photoLabel"></span> <input type="file" id="photoIn" accept="image/*"></p>
     <img id="photo" alt="" style="max-width:100%" hidden><br><button id="noPhoto" hidden></button>
     <p><button id="addNote"></button> <button id="delNote"></button></p><p id="noteMsg"></p>
@@ -1011,6 +1023,20 @@ function saveNotes() {
   try { localStorage.setItem("lagnamNotes", JSON.stringify(notes)); $("noteMsg").textContent = ""; }
   catch (e) { $("noteMsg").textContent = lang === "ml" ? "സേവ് ചെയ്യാനായില്ല." : "Could not save."; }
 }
+let shownNo = 0;
+$("cover").onclick = $("cover").onkeydown = () => $("book").classList.add("open");
+// going forward the old page turns away; going back the earlier page turns in
+function flipPage() {
+  const from = shownNo, old = $("note").value;
+  shownNo = noteNo;
+  if (from === noteNo || !$("book").classList.contains("open")) return;
+  const leaf = document.createElement("div"), back = noteNo < from;
+  leaf.className = "noteLeaf";
+  leaf.textContent = back ? notes[noteNo] : old;
+  $("book").appendChild(leaf);
+  const turn = [{ transform: "rotateY(0deg)" }, { transform: "rotateY(-150deg)" }];
+  leaf.animate(back ? turn.reverse() : turn, { duration: 700, easing: "ease-in-out", fill: "forwards" }).onfinish = () => leaf.remove();
+}
 function drawNotes() {
   const ml = lang === "ml";
   $("noteTabs").innerHTML = "";
@@ -1021,6 +1047,7 @@ function drawNotes() {
     b.onclick = () => { noteNo = i; noteAsked = false; drawNotes(); };
     $("noteTabs").appendChild(b);
   });
+  flipPage();
   $("note").value = notes[noteNo];
   showPhoto();
   $("note").placeholder = ml ? "ഇവിടെ എഴുതുക..." : "Write here...";
@@ -2736,7 +2763,7 @@ function drawAngas(now) {
     card(tr("കരണം", "Karana"), P[lang].karana[x.karana], [[tr("വിഭാഗം", "Type"), moving ? tr("ചരകരണം", "Movable") : tr("സ്ഥിരകരണം", "Fixed")],
       [tr("അധിപൻ", "Lord"), moving ? planet(x.karana + 1) + flag : "—"], [tr("അവസാനിക്കുന്നത്", "Ends"), until("half")]]);
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => { page = Number(b.dataset.page); document.querySelector("nav").hidden = true; drawPages(); });
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { $("book").classList.remove("open"); page = Number(b.dataset.page); document.querySelector("nav").hidden = true; drawPages(); });
 $("birth").onchange = () => { drawDasha(); drawJsam(); };
 $("save").onclick = () => {
   const name = $("who").value.trim(), birth = $("birth").value;
