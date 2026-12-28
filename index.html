@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 50; // add 1 to this number for every new update
+  const APP_VERSION = 52; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -224,6 +224,10 @@ body.nellibg #appName { background: var(--nelli) 30% 0 / cover no-repeat fixed !
 body.nellibg p, body.nellibg #pageTitle, body.nellibg #appName { text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 body.nellibg table, body.nellibg #jsam, body.nellibg #page14 div, body.nellibg #page14 details { background-color: rgba(10,30,36,.74); border-radius: 8px; }
 </style>
+<style>
+/* many note pages: keep the page buttons in a small scrolling box */
+#noteTabs { max-height: 120px; overflow-y: auto; }
+</style>
 </head>
 <body>
 <div id="lock" style="position:fixed;inset:0;z-index:100;background:#0D1117;color:#f2e8cf;padding:24px;overflow:auto;text-align:center">
@@ -394,9 +398,17 @@ document.getElementById("keyBtn").onclick = () => {
     <div id="predict" style="text-align:left;font-size:1.1rem;line-height:1.7"></div>
     
   </div>
-  <div id="page7" hidden>
+  <style>
+/* page-turn arrows in the bottom corners of My Note, shown while the book is open */
+#leafPrev, #leafNext { position: absolute; bottom: 14px; z-index: 1; width: 44px; height: 44px; margin: 0; padding: 0 0 4px; border-radius: 50%; background: #8e1b1b; color: #ffe08a; font-size: 1.9rem; line-height: 1; box-shadow: 0 2px 6px #0007; display: none; text-shadow: none; }
+#leafPrev { left: 12px; } #leafNext { right: 16px; }
+#book.open #leafPrev, #book.open #leafNext { display: block; }
+#leafPrev:disabled, #leafNext:disabled { opacity: .3; }
+#note { padding-bottom: 60px !important; }
+</style>
+<div id="page7" hidden>
     <p id="noteTabs"></p>
-    <div id="book"><textarea id="note"></textarea><div id="cover" role="button" tabindex="0" aria-label="Open my note"><span>My Note</span></div></div>
+    <div id="book"><textarea id="note"></textarea><button type="button" id="leafPrev" aria-label="Previous note page">‹</button><button type="button" id="leafNext" aria-label="Next note page">›</button><div id="cover" role="button" tabindex="0" aria-label="Open my note"><span>My Note</span></div></div>
     <p><span id="photoLabel"></span> <input type="file" id="photoIn" accept="image/*"></p>
     <img id="photo" alt="" style="max-width:100%" hidden><br><button id="noPhoto" hidden></button>
     <p><button id="addNote"></button> <button id="delNote"></button></p><p id="noteMsg"></p>
@@ -1028,7 +1040,7 @@ function drawClock() {
 }
 setInterval(() => { if (page === 3) drawClock(); }, 1000);
 
-// ---- My Note: up to 3 pages, kept on this phone ----
+// ---- My Note: up to 100 pages, kept on this phone ----
 let notes = [""], noteNo = 0, noteAsked = false;
 let photos = []; // one per page, same order as notes
 try { photos = JSON.parse(localStorage.getItem("lagnamPhotos")) || []; } catch (e) {}
@@ -1048,7 +1060,7 @@ function showPhoto() {
 }
 try {
   const n = JSON.parse(localStorage.getItem("lagnamNotes"));
-  if (Array.isArray(n) && n.length) notes = n.slice(0, 3);
+  if (Array.isArray(n) && n.length) notes = n.slice(0, 100);
 } catch (e) {}
 function saveNotes() {
   try { localStorage.setItem("lagnamNotes", JSON.stringify(notes)); $("noteMsg").textContent = ""; }
@@ -1084,10 +1096,12 @@ function drawNotes() {
   });
   flipPage();
   $("note").value = notes[noteNo];
+  $("leafPrev").disabled = noteNo === 0;
+  $("leafNext").disabled = noteNo >= notes.length - 1;
   showPhoto();
   $("note").placeholder = ml ? "ഇവിടെ എഴുതുക..." : "Write here...";
   $("addNote").textContent = ml ? "+ പുതിയ പേജ്" : "+ Add page";
-  $("addNote").disabled = notes.length >= 3;
+  $("addNote").disabled = notes.length >= 100;
   $("delNote").textContent = ml ? "പേജ് ഡിലീറ്റ്" : "Delete page";
   $("noteMsg").textContent = "";
 }
@@ -2850,6 +2864,11 @@ try {
   const a = localStorage.getItem("lagnamAya");
   if (a) { $("aya").value = a; AYA = Number(a); }
 } catch (e) {}
+[["leafPrev", -1], ["leafNext", 1]].forEach(([id, step]) => $(id).onclick = () => {
+  const n = noteNo + step;
+  if (n < 0 || n >= notes.length) return;
+  noteNo = n; noteAsked = false; drawNotes();
+});
 $("note").oninput = () => { notes[noteNo] = $("note").value; noteAsked = false; saveNotes(); };
 // Shrink the photo so it fits in the phone's app storage
 $("photoIn").onchange = () => {
@@ -2870,7 +2889,7 @@ $("photoIn").onchange = () => {
 };
 $("noPhoto").onclick = () => { photos[noteNo] = ""; showPhoto(); savePhotos(); };
 $("addNote").onclick = () => {
-  if (notes.length >= 3) return;
+  if (notes.length >= 100) return;
   notes.push(""); noteNo = notes.length - 1; noteAsked = false; drawNotes(); saveNotes();
 };
 $("delNote").onclick = () => {
