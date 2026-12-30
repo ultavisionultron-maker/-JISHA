@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 52; // add 1 to this number for every new update
+  const APP_VERSION = 55; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -288,7 +288,7 @@ document.getElementById("keyBtn").onclick = () => {
   <h2 id="pageTitle" style="margin:4px 0 14px;color:#D4AF37;font-size:1.3rem;text-align:center"></h2>
   <div id="arrows"><button id="pagePrev" aria-label="Previous page">←</button><button id="pageNext" aria-label="Next page">→</button></div>
   <button id="menu" aria-label="Menu">☰</button>
-  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="16"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="17"></button><button data-page="18"></button><button data-page="19"></button><button data-page="20"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><button data-page="15"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
+  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="16"></button><button data-page="21"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="17"></button><button data-page="18"></button><button data-page="19"></button><button data-page="20"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><button data-page="15"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
   <div id="page0">
   <div id="chakra" class="chakra">
     <div id="centre"><div id="name"></div><div id="left">0:00:00</div></div>
@@ -301,6 +301,8 @@ document.getElementById("keyBtn").onclick = () => {
   <p id="status">Keep the screen open to hear the beeps.</p>
   <p><button id="alertBtn" hidden></button></p>
   <p id="alertMsg"></p>
+  <p><button id="bioBtn" hidden></button></p>
+  <p id="bioMsg"></p>
   <p><button id="gpsBtn">📍 എന്റെ സ്ഥലം / Use my location</button></p>
   <p id="gpsMsg"></p>
   <p><label>സ്ഥലപ്പേര് / Village or town <input id="placeName" placeholder="Annamanada"></label></p>
@@ -369,6 +371,7 @@ document.getElementById("keyBtn").onclick = () => {
   <div id="page17" hidden><p><input type="month" id="ephMonth"></p><div id="ephOut"></div></div>
   <div id="page18" hidden><p><input type="number" id="gyYear" min="1900" max="2100" style="width:7em"></p><div id="gyOut"></div></div>
   <div id="page19" hidden><p><input type="date" id="ayDate"></p><div id="ayOut"></div></div>
+  <div id="page21" hidden></div>
   <div id="page20" hidden>
     <p><input id="apName" style="width:14em"></p>
     <p><input id="apLat" inputmode="decimal" style="width:14em"></p>
@@ -1440,7 +1443,7 @@ const KEYS = ["la", "su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke", "gk"];
 const SHORT = { en: ["La","Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke","Gk"], ml: ["ല","ര","ച","കു","ബു","ഗു","ശു","മ","സ","ശി","മാ"] };
 const FULL = { en: ["Lagnam","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu","Mandi"],
                ml: ["ലഗ്നം","സൂര്യൻ","ചന്ദ്രൻ","കുജൻ","ബുധൻ","ഗുരു","ശുക്രൻ","ശനി","രാഹു","കേതു","മാന്ദി"] };
-const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam", "Gochara", "Ephemeris", "Gochara (Year)", "Ayanamsa calculator", "Add places"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം", "ഗോചരം", "എഫിമെറിസ്", "വാർഷിക ഗോചരം", "അയനാംശ കാൽക്കുലേറ്റർ", "സ്ഥലം ചേർക്കുക"] };
+const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam", "Gochara", "Ephemeris", "Gochara (Year)", "Ayanamsa calculator", "Add places", "Planet changes"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം", "ഗോചരം", "എഫിമെറിസ്", "വാർഷിക ഗോചരം", "അയനാംശ കാൽക്കുലേറ്റർ", "സ്ഥലം ചേർക്കുക", "ഗ്രഹ രാശിമാറ്റം"] };
 const HEAD = { en: ["Graham", "Rasi", "Degree", "Drekkana", "Nakshatra"], ml: ["ഗ്രഹം", "രാശി", "ഭാഗ", "ദ്രേക്കാണം", "നക്ഷത്രം"] };
 // ---- തത്സമയ ലഗ്നം JISHA: basic horoscope summary ----
 const SAMVATSARA = "Prabhava,Vibhava,Shukla,Pramodoota,Prajotpatti,Angirasa,Shrimukha,Bhava,Yuva,Dhatu,Ishvara,Bahudhanya,Pramathi,Vikrama,Vrisha,Chitrabhanu,Svabhanu,Tarana,Parthiva,Vyaya,Sarvajit,Sarvadhari,Virodhi,Vikriti,Khara,Nandana,Vijaya,Jaya,Manmatha,Durmukhi,Hevilambi,Vilambi,Vikari,Sharvari,Plava,Shubhakrit,Shobhakrit,Krodhi,Vishvavasu,Parabhava,Plavanga,Kilaka,Saumya,Sadharana,Virodhikrit,Paridhavi,Pramadi,Ananda,Rakshasa,Nala,Pingala,Kalayukti,Siddharthi,Raudra,Durmati,Dundubhi,Rudhirodgari,Raktakshi,Krodhana,Akshaya".split(",");
@@ -2719,7 +2722,7 @@ function drawPages() {
   });
   document.body.classList.toggle("clockbg", page === 0);
   document.body.classList.toggle("rasibg", page === 1);
-  $("timebar").hidden = page === 0 || (page >= 6 && page !== 9 && page < 11) || page >= 13;
+  $("timebar").hidden = page === 0 || (page >= 6 && page !== 9 && page < 11) || (page >= 13 && page !== 21);
   if (page === 0) return;
   if (page === 13) return drawGhati();
   if (page === 14) return drawJ();
@@ -2736,6 +2739,15 @@ function drawPages() {
   if (page === 11) return drawShuddhi(picked === null ? Date.now() : picked);
   if (page === 12) return drawDivasa(picked === null ? Date.now() : picked);
   if (page === 6) { showSaved(); return drawDasha(); }
+  if (page === 21) { // planet sign changes, for the time shown in the bar above
+    const at = picked === null ? Date.now() : picked;
+    $("today").textContent = lang === "ml" ? "ഇപ്പോൾ" : "Now";
+    $("when").value = boxTime(at);
+    showChartSaved();
+    $("jsTime").textContent = jyothisha(at);
+    if (window.drawTransit) drawTransit(at);
+    return;
+  }
   $("today").textContent = lang === "ml" ? "ഇപ്പോൾ" : "Now";
   const now = picked === null ? Date.now() : picked;
   $("when").value = boxTime(now);
@@ -2964,7 +2976,7 @@ $("when").onchange = () => {
   picked = Number.isNaN(t) ? null : t;
   drawPages();
 };
-setInterval(() => { if (page && page < 6 && picked === null && document.activeElement !== $("when")) drawPages(); }, 30000);
+setInterval(() => { if (page && (page < 6 || page === 21) && picked === null && document.activeElement !== $("when")) drawPages(); }, 30000);
 
 let audio, last = null;
 
@@ -3265,7 +3277,7 @@ setInterval(update, 500);
 (() => {
   const KEY = "jishaHomeSeen"; // sessionStorage empties when the app is closed from recent apps
   try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
-  const ICONS = { 0: "🕐", 1: "🔯", 2: "✴️", 3: "📅", 4: "🌗", 5: "⏳", 6: "🪐", 7: "📝", 8: "🔮", 9: "🗓️", 10: "💑", 11: "✅", 12: "🌅", 13: "📜", 14: "🔍", 15: "🐚", 16: "🔄", 17: "⭐", 18: "📆", 19: "📐", 20: "📍" };
+  const ICONS = { 0: "🕐", 1: "🔯", 2: "✴️", 3: "📅", 4: "🌗", 5: "⏳", 6: "🪐", 7: "📝", 8: "🔮", 9: "🗓️", 10: "💑", 11: "✅", 12: "🌅", 13: "📜", 14: "🔍", 15: "🐚", 16: "🔄", 17: "⭐", 18: "📆", 19: "📐", 20: "📍", 21: '<svg viewBox="1 8 47 32" width="72" height="49" style="vertical-align:middle" aria-hidden="true"><ellipse cx="24" cy="24" rx="9" ry="5.6" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><ellipse cx="24" cy="24" rx="15" ry="9.3" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><ellipse cx="24" cy="24" rx="22" ry="13.6" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><circle cx="24" cy="24" r="5" fill="#ffb300" stroke="#ffe082" stroke-width="1.5"/><circle cx="33" cy="24" r="2" fill="#5aa646"/><circle cx="13.4" cy="17.4" r="2.6" fill="#4f8fe0"/><circle cx="17" cy="35.8" r="1.8" fill="#d84315"/><circle cx="39.6" cy="14.4" r="3.4" fill="#e0a526"/><ellipse cx="39.6" cy="14.4" rx="6" ry="1.7" fill="none" stroke="#f2e8cf" stroke-width=".9" transform="rotate(-20 39.6 14.4)"/></svg>' };
   const show = () => {
     if (document.getElementById("lock")) return void setTimeout(show, 500); // after activation
     document.querySelectorAll("nav button").forEach(item => {
@@ -3853,8 +3865,152 @@ drawRecords();
 </style>
 <script>if (typeof page === "undefined" || page === 0) document.body.classList.add("clockbg");</script>
 <script>
+// ---- ഗ്രഹങ്ങളുടെ രാശിമാറ്റം: table on the Rasi page ----
+(() => {
+  // key, label, name (ml, en), search step in hours
+  const LIST = [["su","ര","സൂര്യൻ","Sun",24], ["mo","ച","ചന്ദ്രൻ","Moon",2], ["ma","കു","കുജൻ","Mars",24], ["me","ബു","ബുധൻ","Mercury",24],
+    ["ju","ഗു","ഗുരു","Jupiter",24], ["ve","ശു","ശുക്രൻ","Venus",24], ["sa","മ","ശനി","Saturn",24], ["ra","സ","രാഹു","Rahu",24],
+    ["ke","ശി","കേതു","Ketu",24], ["gk","മാ","മാന്ദി","Mandi",1]];
+  // our own small drawings of the grahas
+  const ball = (id, a, b, c, extra) => `<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><defs><radialGradient id="pl_${id}" cx=".35" cy=".3" r=".8">` +
+    `<stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs>${extra(`url(#pl_${id})`)}</svg>`;
+  const disc = (fill, r = 14) => `<circle cx="20" cy="20" r="${r}" fill="${fill}"/>`;
+  const spot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".55"/>`;
+  const band = (y, w, c) => `<path d="M${20 - w} ${y}q${w} 4 ${2 * w} 0" stroke="${c}" stroke-width="2.4" fill="none" opacity=".75"/>`;
+  const ART = {
+    su: ball("su", "#fffbe0", "#ffb300", "#e65100", f => Array.from({ length: 12 }, (_, i) => `<path d="M18.5 7L20 0l1.5 7z" fill="#ffb300" transform="rotate(${i * 30} 20 20)"/>`).join("") + disc(f, 12)),
+    mo: ball("mo", "#ffffff", "#cfd8e3", "#7d8aa0", f => disc(f) + spot(15, 15, 3, "#8d99ad") + spot(25, 23, 4, "#8d99ad") + spot(17, 27, 2, "#8d99ad")),
+    ma: ball("ma", "#ffb299", "#d84315", "#6d1b00", f => disc(f) + spot(16, 24, 4, "#8b2500") + spot(25, 14, 3, "#8b2500")),
+    me: ball("me", "#d9f7c8", "#5aa646", "#23521a", f => disc(f, 12) + spot(17, 22, 3, "#2e6b22") + spot(24, 16, 2, "#2e6b22")),
+    ju: ball("ju", "#fff3c4", "#e0a526", "#7a4f00", f => disc(f, 16) + band(13, 13, "#9a5b12") + band(20, 15, "#fff0c0") + band(26, 13, "#9a5b12")),
+    ve: ball("ve", "#ffffff", "#f3d9ec", "#b88aa8", f => disc(f) + band(17, 11, "#fff") + band(25, 10, "#d7aac9")),
+    sa: ball("sa", "#d6e4ff", "#5677b8", "#1c2a52", f => disc(f, 11) + '<ellipse cx="20" cy="21" rx="19" ry="5.5" fill="none" stroke="#e8c870" stroke-width="2.4" transform="rotate(-18 20 20)"/>'),
+    ra: ball("ra", "#b9a7d6", "#4b3575", "#160b2c", f => disc(f) + '<path d="M9 24q5-13 11-6t11-6" stroke="#d9c9ff" stroke-width="2.4" fill="none"/>'),
+    ke: ball("ke", "#e2c7a8", "#8d5a35", "#35190a", f => '<path d="M22 18C30 24 33 31 38 38C29 35 22 31 16 26Z" fill="#c98f5c" opacity=".8"/><circle cx="16" cy="16" r="11" fill="' + f + '"/>'),
+    gk: ball("gk", "#9aa0ad", "#33363f", "#050506", f => disc(f, 13) + '<circle cx="20" cy="20" r="17" fill="none" stroke="#8a8f9c" stroke-width="1.5" stroke-dasharray="3 3"/>')
+  };
+  const signAt = (key, t) => Math.floor((key === "gk" ? ascendant(gulikaTime(t), lat, lon) : positions(t)[key]) / 30);
+  // the moment the sign changes, looking forward (dir 1) or back (dir -1)
+  function edge(key, t, dir, step) {
+    const sign = signAt(key, t);
+    let a = t, b = t;
+    for (let i = 0; i < 2000; i++) {
+      a = b; b += dir * step * 3600000;
+      if (signAt(key, b) !== sign) {
+        while (Math.abs(b - a) > 30000) { const m = (a + b) / 2; if (signAt(key, m) === sign) a = m; else b = m; }
+        return { at: b, sign: signAt(key, b) };
+      }
+    }
+    return null;
+  }
+  const cache = {};
+  function stay(key, t, step) {
+    const id = lat + "," + lon + "," + AYA;
+    let c = cache[key];
+    if (!c || c.id !== id || t < c.from.at + 60000 || t > c.to.at - 60000) {
+      const from = edge(key, t, -1, step), to = edge(key, t, 1, step);
+      if (!from || !to) return null;
+      c = cache[key] = { id, from, to };
+    }
+    return c;
+  }
+  const when = ms => `${new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}<br>${new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+  function span(ms, ml) {
+    const min = Math.round(ms / 60000), d = Math.floor(min / 1440), h = Math.floor(min / 60) % 24;
+    const part = (n, m, e) => n ? `${n} ${ml ? m : e}` : "";
+    const out = d >= 365 ? [part(Math.floor(d / 365), "വർഷം", "y"), part(Math.floor(d % 365 / 30), "മാസം", "mo"), part(d % 365 % 30, "ദിവസം", "d")]
+      : d >= 3 ? [part(d, "ദിവസം", "d"), part(h, "മണിക്കൂർ", "h")]
+      : [part(d * 24 + h, "മണിക്കൂർ", "h"), part(min % 60, "മിനിറ്റ്", "min")];
+    return out.filter(Boolean).join(" ") || "—";
+  }
+  window.drawTransit = now => {
+    let box = $("transit");
+    if (!box) { box = document.createElement("div"); box.id = "transit"; box.style.overflowX = "auto"; $("page21").append(box); }
+    const ml = lang === "ml", names = ml ? ML_NAMES : NAMES;
+    const rows = LIST.map(([key, short, m, e, step]) => {
+      const c = stay(key, now, step), sign = signAt(key, now);
+      return `<tr><td style="text-align:center">${ART[key]}<br><b>${short}</b><br><small>${ml ? m : e}</small></td>` +
+        `<td><b>${names[sign]}</b>${c ? `<br><small>${ml ? "വന്നത്" : "since"}<br>${when(c.from.at)}</small>` : ""}</td>` +
+        (c ? `<td><b>→ ${names[c.to.sign]}</b><br><small>${when(c.to.at)}</small></td>` +
+          `<td>${span(c.to.at - c.from.at, ml)}<br><small>${ml ? "ബാക്കി" : "left"}: ${span(c.to.at - now, ml)}</small></td>` : "<td>—</td><td>—</td>") + "</tr>";
+    }).join("");
+    box.innerHTML = `<table style="width:100%;font-size:.85rem"><tr><th>${ml ? "ഗ്രഹം" : "Graha"}</th><th>${ml ? "രാശി" : "Rasi"}</th><th>${ml ? "മാറുന്നത്" : "Changes"}</th><th>${ml ? "ദൈർഘ്യം" : "Duration"}</th></tr>${rows}</table>`;
+  };
+})();
+</script>
+<script>
 // the whole page arrived, so this update started fine
 try { localStorage.removeItem("lagnamUpdateTry"); } catch (e) {}
+</script>
+<script>
+// ---- Fingerprint / face unlock (Free HTML to APK: FreeApp.biometric) ----
+(() => {
+  const KEY = "lagnamBio", el = id => document.getElementById(id);
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const isOn = () => read(KEY) === "1";
+  const able = () => !!(window.FreeApp && FreeApp.biometric);
+  let cover = null, busy = false, leftAt = 0, ready = false;
+  const scan = async () => {
+    try { return await FreeApp.biometric("തത്സമയ ലഗ്നം JISHA", "വിരലടയാളം / മുഖം - Unlock"); }
+    catch (e) { return false; }
+  };
+  function label() {
+    const b = el("bioBtn");
+    if (!b || !able()) return;
+    b.hidden = false;
+    b.textContent = isOn() ? "🔒 ഫിംഗർപ്രിന്റ് ലോക്ക്: ഓൺ / ON" : "🔓 ഫിംഗർപ്രിന്റ് ലോക്ക്: ഓഫ് / OFF";
+  }
+  async function unlock() {
+    if (busy || !cover) return;
+    busy = true;
+    const ok = await scan();
+    busy = false;
+    if (ok) { cover.remove(); cover = null; }
+  }
+  function lock() {
+    if (cover || !isOn() || !able()) return;
+    cover = document.createElement("div");
+    cover.id = "bioLock";
+    cover.style.cssText = "position:fixed;inset:0;z-index:90;background:#0D1117;color:#f2e8cf;padding:90px 24px;overflow:auto;text-align:center";
+    cover.innerHTML = `<h2>തത്സമയ ലഗ്നം <span style="color:#D4AF37">JISHA</span></h2>
+      <p><button id="bioTry">👆 തുറക്കുക / Unlock</button></p>
+      <details><summary>വിരലടയാളം പ്രവർത്തിക്കുന്നില്ലേ? / Not working?</summary>
+      <p>ആക്ടിവേഷൻ കീ നൽകുക / Enter your activation key</p>
+      <textarea id="bioKey" rows="4" style="width:100%;box-sizing:border-box"></textarea>
+      <p><button id="bioUseKey">OK</button></p><p id="bioKeyMsg"></p></details>`;
+    document.body.appendChild(cover);
+    el("bioTry").onclick = unlock;
+    // fallback so a broken sensor never locks the owner out
+    el("bioUseKey").onclick = () => {
+      const clean = v => (v || "").replace(/\s/g, "").toLowerCase();
+      if (read("jishaKey") && clean(el("bioKey").value) === clean(read("jishaKey"))) {
+        try { localStorage.setItem(KEY, "0"); } catch (e) {}
+        cover.remove(); cover = null; label();
+      } else el("bioKeyMsg").textContent = "തെറ്റായ കീ / Wrong key";
+    };
+    unlock();
+  }
+  function start() {
+    if (ready || !able() || el("lock")) return; // after activation only
+    ready = true;
+    label();
+    const b = el("bioBtn");
+    if (b) b.onclick = async () => {
+      if (!(await scan())) { el("bioMsg").textContent = "ഫോണിൽ വിരലടയാളം / മുഖം സെറ്റ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക / Set up fingerprint or face on the phone and try again"; return; }
+      try { localStorage.setItem(KEY, isOn() ? "0" : "1"); } catch (e) {}
+      el("bioMsg").textContent = "";
+      label();
+    };
+    lock();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) leftAt = Date.now();
+    else if (leftAt && Date.now() - leftAt > 60000) lock();
+  });
+  window.addEventListener("freeappready", start);
+  setInterval(start, 1000);
+  start();
+})();
 </script>
 </body>
 </html>
