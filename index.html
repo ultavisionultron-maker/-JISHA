@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 55; // add 1 to this number for every new update
+  const APP_VERSION = 59; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -3217,6 +3217,9 @@ setInterval(update, 500);
   #about button, #about input { text-shadow: none; }
   #about button { font-size: 1rem; padding: 9px 22px; margin-top: 8px; }
   #about p { margin: 10px 0; }
+  #about:not([hidden]) { display: flex; flex-direction: column; }
+  #about > * { flex-shrink: 0; }
+  #aboutEnd { margin-top: auto; padding-top: 24px; }
 </style>
 <div id="about" hidden style="position:fixed;inset:0;z-index:40;background:#0D1117;color:#f2e8cf;padding:40px 24px;overflow:auto;text-align:center">
   <h2>തത്സമയ ലഗ്നം <span style="color:#D4AF37">JISHA</span></h2>
@@ -3228,13 +3231,16 @@ setInterval(update, 500);
   <p><button id="aboutShare">📤 ഷെയർ / Share</button></p>
   <p id="aboutMsg"></p>
   <p><small>ഫലങ്ങൾ പൊതുവായ സൂചനകളാണ്.<br>Readings are general guidance only.</small></p>
+  <p><button id="aboutClose">അടയ്ക്കുക / Close</button></p>
+  <div id="aboutEnd">
+  <div id="bioSlot"></div>
   <p><button id="deacBtn" style="background:#b3261e;color:#fff">ഡീആക്ടിവേറ്റ് / Deactivate</button></p>
   <div id="deacBox" hidden>
     <p>പാസ്‌വേഡ് / Password<br><input type="password" id="deacPass" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px"></p>
     <p><button id="deacOk" style="background:#b3261e;color:#fff">ഉറപ്പിക്കുക / Confirm</button></p>
     <p id="deacMsg"></p>
   </div>
-  <p><button id="aboutClose">അടയ്ക്കുക / Close</button></p>
+  </div>
 </div>
 <script>
 // ---- About box ----
@@ -3923,16 +3929,34 @@ drawRecords();
       : [part(d * 24 + h, "മണിക്കൂർ", "h"), part(min % 60, "മിനിറ്റ്", "min")];
     return out.filter(Boolean).join(" ") || "—";
   }
+  // days, then hours:minutes:seconds, until the planet changes rasi
+  function clock(ms, ml) {
+    const s = Math.max(0, Math.floor(ms / 1000)), pad = n => String(n).padStart(2, "0"), d = Math.floor(s / 86400);
+    return (d ? `${d} ${ml ? "ദിവസം" : "d"}<br>` : "") + `${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  }
+  // ticks only while showing the present time; a chosen date keeps its own figure
+  setInterval(() => {
+    if (page !== 21 || picked !== null) return;
+    const now = Date.now();
+    let over = false;
+    document.querySelectorAll("#transit .cd").forEach(x => {
+      x.innerHTML = clock(x.dataset.end - now, lang === "ml");
+      if (x.dataset.end - now <= 0) over = true;
+    });
+    if (over) drawPages();
+  }, 1000);
   window.drawTransit = now => {
     let box = $("transit");
     if (!box) { box = document.createElement("div"); box.id = "transit"; box.style.overflowX = "auto"; $("page21").append(box); }
     const ml = lang === "ml", names = ml ? ML_NAMES : NAMES;
-    const rows = LIST.map(([key, short, m, e, step]) => {
-      const c = stay(key, now, step), sign = signAt(key, now);
+    // shortest countdown first
+    const rows = LIST.map(x => ({ x, c: stay(x[0], now, x[4]) }))
+      .sort((a, b) => (a.c ? a.c.to.at : Infinity) - (b.c ? b.c.to.at : Infinity)).map(({ x: [key, short, m, e], c }) => {
+      const sign = signAt(key, now);
       return `<tr><td style="text-align:center">${ART[key]}<br><b>${short}</b><br><small>${ml ? m : e}</small></td>` +
         `<td><b>${names[sign]}</b>${c ? `<br><small>${ml ? "വന്നത്" : "since"}<br>${when(c.from.at)}</small>` : ""}</td>` +
         (c ? `<td><b>→ ${names[c.to.sign]}</b><br><small>${when(c.to.at)}</small></td>` +
-          `<td>${span(c.to.at - c.from.at, ml)}<br><small>${ml ? "ബാക്കി" : "left"}: ${span(c.to.at - now, ml)}</small></td>` : "<td>—</td><td>—</td>") + "</tr>";
+          `<td>${span(c.to.at - c.from.at, ml)}<br><small>${ml ? "ബാക്കി" : "left"}</small><br><b class="cd" data-end="${c.to.at}" style="color:#7CFC9A;font-variant-numeric:tabular-nums;white-space:nowrap">${clock(c.to.at - now, ml)}</b></td>` : "<td>—</td><td>—</td>") + "</tr>";
     }).join("");
     box.innerHTML = `<table style="width:100%;font-size:.85rem"><tr><th>${ml ? "ഗ്രഹം" : "Graha"}</th><th>${ml ? "രാശി" : "Rasi"}</th><th>${ml ? "മാറുന്നത്" : "Changes"}</th><th>${ml ? "ദൈർഘ്യം" : "Duration"}</th></tr>${rows}</table>`;
   };
@@ -3949,7 +3973,7 @@ try { localStorage.removeItem("lagnamUpdateTry"); } catch (e) {}
   const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const isOn = () => read(KEY) === "1";
   const able = () => !!(window.FreeApp && FreeApp.biometric);
-  let cover = null, busy = false, leftAt = 0, ready = false;
+  let cover = null, busy = false, leftAt = 0, ready = false, home = null;
   const scan = async () => {
     try { return await FreeApp.biometric("തത്സമയ ലഗ്നം JISHA", "വിരലടയാളം / മുഖം - Unlock"); }
     catch (e) { return false; }
@@ -3958,6 +3982,11 @@ try { localStorage.removeItem("lagnamUpdateTry"); } catch (e) {}
     const b = el("bioBtn");
     if (!b || !able()) return;
     b.hidden = false;
+    // set up: lives in About above Deactivate; lock off: back on the clock page
+    const msg = el("bioMsg"), slot = el("bioSlot"), wrap = b.parentNode;
+    if (!home) home = { after: wrap.previousSibling, parent: wrap.parentNode };
+    if (isOn() && wrap.parentNode !== slot) slot.append(wrap, msg);
+    else if (!isOn() && wrap.parentNode === slot) { home.parent.insertBefore(wrap, home.after.nextSibling); wrap.after(msg); }
     b.textContent = isOn() ? "🔒 ഫിംഗർപ്രിന്റ് ലോക്ക്: ഓൺ / ON" : "🔓 ഫിംഗർപ്രിന്റ് ലോക്ക്: ഓഫ് / OFF";
   }
   async function unlock() {
@@ -4008,7 +4037,7 @@ try { localStorage.removeItem("lagnamUpdateTry"); } catch (e) {}
     else if (leftAt && Date.now() - leftAt > 60000) lock();
   });
   window.addEventListener("freeappready", start);
-  setInterval(start, 1000);
+  setInterval(() => { start(); if (ready) label(); }, 1000);
   start();
 })();
 </script>
