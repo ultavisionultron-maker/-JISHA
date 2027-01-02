@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 59; // add 1 to this number for every new update
+  const APP_VERSION = 65; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -228,6 +228,19 @@ body.nellibg table, body.nellibg #jsam, body.nellibg #page14 div, body.nellibg #
 /* many note pages: keep the page buttons in a small scrolling box */
 #noteTabs { max-height: 120px; overflow-y: auto; }
 </style>
+<style>
+/* glowing Om on the doors */
+@keyframes omGlow { 50% { filter: drop-shadow(0 0 3px #fff6c0) drop-shadow(0 0 12px #ffb300); } }
+.panel text, .lintel text { animation: omGlow 1.8s ease-in-out infinite; }
+#gfChart { display: grid; grid-template: repeat(4, minmax(62px, auto)) / repeat(4, 1fr); gap: 2px; }
+#gfChart div { border: 1px solid #e0a526; background: #0d262b; font-size: 12px; padding: 2px; cursor: pointer; }
+#gfChart b { display: inline-block; background: #e0a526; color: #12343b; border-radius: 4px; padding: 3px 5px; margin: 1px; font-size: 14px; }
+#gfPals button { min-width: 46px; margin: 3px; padding: 8px; }
+#gfPals button.on { outline: 3px solid #fff; }
+</style>
+<style>
+#gfYear { width: 100%; box-sizing: border-box; font-size: 1.5rem; padding: 12px; text-align: center; border: 2px solid #e0a526 !important; }
+</style>
 </head>
 <body>
 <div id="lock" style="position:fixed;inset:0;z-index:100;background:#0D1117;color:#f2e8cf;padding:24px;overflow:auto;text-align:center">
@@ -288,7 +301,7 @@ document.getElementById("keyBtn").onclick = () => {
   <h2 id="pageTitle" style="margin:4px 0 14px;color:#D4AF37;font-size:1.3rem;text-align:center"></h2>
   <div id="arrows"><button id="pagePrev" aria-label="Previous page">←</button><button id="pageNext" aria-label="Next page">→</button></div>
   <button id="menu" aria-label="Menu">☰</button>
-  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="16"></button><button data-page="21"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="17"></button><button data-page="18"></button><button data-page="19"></button><button data-page="20"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><button data-page="15"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
+  <nav hidden><button data-page="0"></button><button data-page="13"></button><button data-page="1"></button><button data-page="2"></button><button data-page="16"></button><button data-page="21"></button><button data-page="3"></button><button data-page="4"></button><button data-page="5"></button><button data-page="6"></button><button data-page="17"></button><button data-page="18"></button><button data-page="19"></button><button data-page="20"></button><button data-page="7"></button><button data-page="8"></button><button data-page="9"></button><button data-page="10"></button><button data-page="11"></button><button data-page="12"></button><button data-page="14"></button><button data-page="15"></button><button data-page="22"></button><div id="aboutItem" role="button" style="padding:12px 20px;margin:3px;border:1px solid #e0a526;border-radius:8px;flex-shrink:0;cursor:pointer">ℹ️ വിവരം / About</div></nav>
   <div id="page0">
   <div id="chakra" class="chakra">
     <div id="centre"><div id="name"></div><div id="left">0:00:00</div></div>
@@ -331,7 +344,7 @@ document.getElementById("keyBtn").onclick = () => {
     <p><span id="girlLabel"></span><br><select id="girlSaved"></select><br><input type="datetime-local" id="girl" style="width:auto"></p>
     <p><span id="boyLabel"></span><br><select id="boySaved"></select><br><input type="datetime-local" id="boy" style="width:auto"></p>
     <div id="match"></div>
-    <p style="border:3px solid #e0a526;border-radius:12px;padding:12px">അന്തിമ തീരുമാനത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക.<br>Consult a jyotsyan before deciding.</p>
+    
   </div>
   <div id="page11" hidden><div id="shuddhi"></div></div>
   <div id="page12" hidden><div id="divasa"></div></div>
@@ -372,6 +385,14 @@ document.getElementById("keyBtn").onclick = () => {
   <div id="page18" hidden><p><input type="number" id="gyYear" min="1900" max="2100" style="width:7em"></p><div id="gyOut"></div></div>
   <div id="page19" hidden><p><input type="date" id="ayDate"></p><div id="ayOut"></div></div>
   <div id="page21" hidden></div>
+<div id="page22" hidden>
+  <p id="gfHelp"></p>
+  <div id="gfChart"></div><div id="gfPals"></div>
+  <p><select id="gfDir"><option value="1"></option><option value="-1"></option></select></p>
+  <p><select id="gfFor"></select></p>
+  <p><input id="gfYear" type="number" inputmode="numeric" min="1800" max="2200"></p>
+  <p><button id="gfDone">Done</button> <button id="gfClear">Clear</button></p><div id="gfOut"></div>
+</div>
   <div id="page20" hidden>
     <p><input id="apName" style="width:14em"></p>
     <p><input id="apLat" inputmode="decimal" style="width:14em"></p>
@@ -1195,8 +1216,8 @@ function drawPrediction() {
     start = from;
     if (start >= end) break;
   }
-  html += `<p>🔒 ${ml ? "വിവാഹം, തൊഴിൽ, ധനം, കുടുംബം — വിശദമായ ഫലത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക." : "Marriage, career, money, family: consult a jyotsyan for the detailed reading."}</p>`;
-  $("predict").innerHTML = html + `<p><small>${ml ? "ഇത് ദശയും ഗോചരവും അടിസ്ഥാനമാക്കിയ പൊതു സൂചന മാത്രം." : "A general guide from dasha and transits only."}</small></p>`;
+
+  $("predict").innerHTML = html;
 }
 
 // ---- കൊല്ലവർഷം: the solar Malayalam calendar ----
@@ -1231,7 +1252,7 @@ function drawShuddhi(now) {
   $("shuddhi").innerHTML = `<p>${new Date(now).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p><table>` +
     checks.map(([h, v, ok]) => `<tr><th>${h}</th><td>${v}</td><td>${ok ? "✅" : "❌"}</td></tr>`).join("") +
     `</table><h2>${good} / 5 ${good === 5 ? (ml ? "പഞ്ചാംഗശുദ്ധി ഉണ്ട്" : "Panchanga shuddhi present") : (ml ? "പൂർണ്ണ ശുദ്ധി ഇല്ല" : "Not fully pure")}</h2>` +
-    `<p><small>${ml ? "പൊതു നിയമങ്ങൾ മാത്രം. മുഹൂർത്തത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക." : "General rules only. Consult a jyotsyan for a muhurtham."}</small></p>`;
+    ``;
 }
 
 // ---- ദിവസ പഞ്ചാംഗം: one sheet for the day ----
@@ -1443,7 +1464,7 @@ const KEYS = ["la", "su", "mo", "ma", "me", "ju", "ve", "sa", "ra", "ke", "gk"];
 const SHORT = { en: ["La","Su","Mo","Ma","Me","Ju","Ve","Sa","Ra","Ke","Gk"], ml: ["ല","ര","ച","കു","ബു","ഗു","ശു","മ","സ","ശി","മാ"] };
 const FULL = { en: ["Lagnam","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu","Mandi"],
                ml: ["ലഗ്നം","സൂര്യൻ","ചന്ദ്രൻ","കുജൻ","ബുധൻ","ഗുരു","ശുക്രൻ","ശനി","രാഹു","കേതു","മാന്ദി"] };
-const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam", "Gochara", "Ephemeris", "Gochara (Year)", "Ayanamsa calculator", "Add places", "Planet changes"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം", "ഗോചരം", "എഫിമെറിസ്", "വാർഷിക ഗോചരം", "അയനാംശ കാൽക്കുലേറ്റർ", "സ്ഥലം ചേർക്കുക", "ഗ്രഹ രാശിമാറ്റം"] };
+const PAGES = { en: ["Clock", "Rasi", "Navamsa", "Panchangam", "Full day", "Hora", "Dasha", "My Note", "Prediction", "Malayalam calendar", "Matching", "Panchanga shuddhi", "Divasa panchangam", "Horoscope summary", "Jathaka analysis", "Prashnam", "Gochara", "Ephemeris", "Gochara (Year)", "Ayanamsa calculator", "Add places", "Planet changes", "Planet finder"], ml: ["ക്ലോക്ക്", "രാശി", "നവാംശം", "പഞ്ചാംഗം", "പൂർണ്ണ ദിവസം", "ഹോര", "ദശ-അപഹാരം", "എന്റെ കുറിപ്പ്", "പ്രവചനം", "കൊല്ലവർഷം", "വിവാഹ പൊരുത്തം", "പഞ്ചാംഗശുദ്ധി", "ദിവസ പഞ്ചാംഗം", "ജാതക സംഗ്രഹം", "ജാതക വിശകലനം", "പ്രശ്നം", "ഗോചരം", "എഫിമെറിസ്", "വാർഷിക ഗോചരം", "അയനാംശ കാൽക്കുലേറ്റർ", "സ്ഥലം ചേർക്കുക", "ഗ്രഹ രാശിമാറ്റം", "ഗ്രഹനില തിരയൽ"] };
 const HEAD = { en: ["Graham", "Rasi", "Degree", "Drekkana", "Nakshatra"], ml: ["ഗ്രഹം", "രാശി", "ഭാഗ", "ദ്രേക്കാണം", "നക്ഷത്രം"] };
 // ---- തത്സമയ ലഗ്നം JISHA: basic horoscope summary ----
 const SAMVATSARA = "Prabhava,Vibhava,Shukla,Pramodoota,Prajotpatti,Angirasa,Shrimukha,Bhava,Yuva,Dhatu,Ishvara,Bahudhanya,Pramathi,Vikrama,Vrisha,Chitrabhanu,Svabhanu,Tarana,Parthiva,Vyaya,Sarvajit,Sarvadhari,Virodhi,Vikriti,Khara,Nandana,Vijaya,Jaya,Manmatha,Durmukhi,Hevilambi,Vilambi,Vikari,Sharvari,Plava,Shubhakrit,Shobhakrit,Krodhi,Vishvavasu,Parabhava,Plavanga,Kilaka,Saumya,Sadharana,Virodhikrit,Paridhavi,Pramadi,Ananda,Rakshasa,Nala,Pingala,Kalayukti,Siddharthi,Raudra,Durmati,Dundubhi,Rudhirodgari,Raktakshi,Krodhana,Akshaya".split(",");
@@ -1802,7 +1823,7 @@ function drawAyanamsa() {
     return [o.textContent + (o.value === $("aya").value ? " ✅" : ""), `${Math.floor(sec / 3600)}° ${Math.floor(sec % 3600 / 60)}′ ${sec % 60}″`];
   });
   $("ayOut").innerHTML = table2([ml ? "അയനാംശരീതി" : "Ayanamsa", ml ? "മൂല്യം" : "Value"], rows) +
-    `<p><small>${ml ? "ഏകദേശ മൂല്യം. ✅ = ആപ്പ് ഇപ്പോൾ ഉപയോഗിക്കുന്നത്." : "Approximate value. ✅ = the one the app is using."}</small></p>`;
+    `<p><small>${ml ? "✅ = ആപ്പ് ഇപ്പോൾ ഉപയോഗിക്കുന്നത്." : "✅ = the one the app is using."}</small></p>`;
 }
 // ---- സ്ഥലം ചേർക്കുക: the person's own places, kept on this phone ----
 function drawPlaces() {
@@ -2621,7 +2642,7 @@ function prDraw() {
       `<p>ഗുണങ്ങൾ (${g.length}): ${names(g)}</p><p>ദോഷങ്ങൾ (${b.length}): ${names(b)}</p><p>${verdict}</p>` +
       (open ? `<p><b>ശ്രദ്ധിക്കുക:</b> ${open} ഇനങ്ങൾ പരിശോധിച്ചിട്ടില്ല. ഈ നിഗമനം അപൂർണ്ണമാണ്.</p>` : "") + "</section>";
   }
-  out.innerHTML = html + "<p><small>പൊതു സൂചന മാത്രം. അന്തിമ തീരുമാനത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക.</small></p>";
+  out.innerHTML = html;
 }
 
 function prOpen() {
@@ -2730,6 +2751,7 @@ function drawPages() {
   if (page === 17) return drawEphemeris();
   if (page === 18) return drawYearGochara();
   if (page === 19) return drawAyanamsa();
+  if (page === 22) return window.gfLang();
   if (page === 20) return drawPlaces();
   if (page === 15) return prOpen();
   if (page === 7) return drawNotes();
@@ -3283,7 +3305,7 @@ setInterval(update, 500);
 (() => {
   const KEY = "jishaHomeSeen"; // sessionStorage empties when the app is closed from recent apps
   try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
-  const ICONS = { 0: "🕐", 1: "🔯", 2: "✴️", 3: "📅", 4: "🌗", 5: "⏳", 6: "🪐", 7: "📝", 8: "🔮", 9: "🗓️", 10: "💑", 11: "✅", 12: "🌅", 13: "📜", 14: "🔍", 15: "🐚", 16: "🔄", 17: "⭐", 18: "📆", 19: "📐", 20: "📍", 21: '<svg viewBox="1 8 47 32" width="72" height="49" style="vertical-align:middle" aria-hidden="true"><ellipse cx="24" cy="24" rx="9" ry="5.6" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><ellipse cx="24" cy="24" rx="15" ry="9.3" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><ellipse cx="24" cy="24" rx="22" ry="13.6" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><circle cx="24" cy="24" r="5" fill="#ffb300" stroke="#ffe082" stroke-width="1.5"/><circle cx="33" cy="24" r="2" fill="#5aa646"/><circle cx="13.4" cy="17.4" r="2.6" fill="#4f8fe0"/><circle cx="17" cy="35.8" r="1.8" fill="#d84315"/><circle cx="39.6" cy="14.4" r="3.4" fill="#e0a526"/><ellipse cx="39.6" cy="14.4" rx="6" ry="1.7" fill="none" stroke="#f2e8cf" stroke-width=".9" transform="rotate(-20 39.6 14.4)"/></svg>' };
+  const ICONS = { 22: "🎯", 0: "🕐", 1: "🔯", 2: "✴️", 3: "📅", 4: "🌗", 5: "⏳", 6: "🪐", 7: "📝", 8: "🔮", 9: "🗓️", 10: "💑", 11: "✅", 12: "🌅", 13: "📜", 14: "🔍", 15: "🐚", 16: "🔄", 17: "⭐", 18: "📆", 19: "📐", 20: "📍", 21: '<svg viewBox="1 8 47 32" width="72" height="49" style="vertical-align:middle" aria-hidden="true"><ellipse cx="24" cy="24" rx="9" ry="5.6" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><ellipse cx="24" cy="24" rx="15" ry="9.3" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><ellipse cx="24" cy="24" rx="22" ry="13.6" fill="none" stroke="#9fb3c8" stroke-width=".7" opacity=".8"/><circle cx="24" cy="24" r="5" fill="#ffb300" stroke="#ffe082" stroke-width="1.5"/><circle cx="33" cy="24" r="2" fill="#5aa646"/><circle cx="13.4" cy="17.4" r="2.6" fill="#4f8fe0"/><circle cx="17" cy="35.8" r="1.8" fill="#d84315"/><circle cx="39.6" cy="14.4" r="3.4" fill="#e0a526"/><ellipse cx="39.6" cy="14.4" rx="6" ry="1.7" fill="none" stroke="#f2e8cf" stroke-width=".9" transform="rotate(-20 39.6 14.4)"/></svg>' };
   const show = () => {
     if (document.getElementById("lock")) return void setTimeout(show, 500); // after activation
     document.querySelectorAll("nav button").forEach(item => {
@@ -3791,7 +3813,7 @@ function onePage(j) {
     text(`മഹാദശ: ${FULL.ml[D_LORD[n]]} (${day(Math.max(from, j.t))} – ${day(from + D_YEARS[n] * YEAR)})`, 60, 1420, 21, "#7a1f1f", "left", 500);
     table(60, 1428, [180, 160, 160], [["അപഹാരം", "മുതൽ", "വരെ"], ...subs], 26, 19);
     fitBox(g, "പരിഹാരം, കുറിപ്പ് / Remedies, Notes", remedyLines().length ? remedyLines() : [" "], 580, 1406, 600, 282);
-    text("അന്തിമ തീരുമാനത്തിന് ജ്യോത്സ്യനെ സമീപിക്കുക / Consult a jyotsyan before deciding", 620, 1714, 20, "#555", "center", 1120);
+
     return c;
   } finally { [lat, lon] = keepAt; }
 }
@@ -3960,6 +3982,152 @@ drawRecords();
     }).join("");
     box.innerHTML = `<table style="width:100%;font-size:.85rem"><tr><th>${ml ? "ഗ്രഹം" : "Graha"}</th><th>${ml ? "രാശി" : "Rasi"}</th><th>${ml ? "മാറുന്നത്" : "Changes"}</th><th>${ml ? "ദൈർഘ്യം" : "Duration"}</th></tr>${rows}</table>`;
   };
+})();
+</script>
+<script>
+// ---- ഗ്രഹനില തിരയൽ: when will the planets stand in the chosen rashis ----
+(() => {
+  // key, label, fastest movement in degrees a day
+  const G = [["su","ര",1.03],["mo","ച",15.4],["ma","കു",.8],["me","ബു",2.25],["ju","ഗു",.25],["ve","ശു",1.27],["sa","മ",.14],["ra","സ",.3],["ke","ശി",.3],["gu","മാ"],["la","ല"]];
+  const box = id => document.getElementById(id), put = {};
+  let held = null, result = null;
+  const EN = { su:"Su", mo:"Mo", ma:"Ma", me:"Me", ju:"Ju", ve:"Ve", sa:"Sa", ra:"Ra", ke:"Ke", gu:"Md", la:"As" };
+  const RASI_EN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+  const T = (m, e) => lang === "ml" ? m : e;
+  const label = g => T(g[1], EN[g[0]]);
+  function draw() {
+    box("gfChart").innerHTML = ML_NAMES.map((n, r) => {
+      const at = ["1/2","1/3","1/4","2/4","3/4","4/4","4/3","4/2","4/1","3/1","2/1","1/1"][r];
+      return `<div data-r="${r}" style="grid-area:${at}">${T(n, RASI_EN[r])}<br>${G.filter(g => put[g[0]] === r).map(g => `<b data-k="${g[0]}">${label(g)}</b>`).join("")}</div>`;
+    }).join("");
+    box("gfPals").innerHTML = G.map(g => `<button data-k="${g[0]}" class="${held === g[0] ? "on" : ""}">${label(g)}${g[0] in put ? " ✓" : ""}</button>`).join("");
+  }
+  box("gfPals").onclick = e => { const b = e.target.closest("button"); if (b) { held = b.dataset.k; draw(); } };
+  box("gfChart").onclick = e => {
+    const p = e.target.closest("b"), c = e.target.closest("[data-r]");
+    if (p && !held) { held = p.dataset.k; delete put[held]; } // pick it up again
+    else if (c && held) { put[held] = +c.dataset.r; held = null; }
+    draw();
+  };
+  box("gfClear").onclick = () => { for (const k in put) delete put[k]; held = null; result = null; show(); draw(); };
+  const fmt = t => new Date(t).toLocaleString(T("ml-IN", "en-GB"), { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
+  const sign = x => Math.floor(norm(x) / 30);
+  function find(dir, year) {
+    const slow = G.filter(g => g[2] && g[0] in put), fine = ["gu","la"].filter(k => k in put);
+    const step = (fine.length ? 20 : 120) * 60000, found = [];
+    let t = year ? Date.parse(`${year}-${dir > 0 ? "01-01T00:00" : "12-31T23:59"}:00+05:30`) : Date.now(), start = null, end = null;
+    const stop = t + dir * 100 * 365.25 * 86400000, until = performance.now() + 15000;
+    while (found.length < 5 && (stop - t) * dir > 0 && performance.now() < until) {
+      const p = positions(t);
+      let wait = 0; // days that are safe to jump over
+      for (const [k, , speed] of slow) if (sign(p[k]) !== put[k]) {
+        const from = norm(p[k] - put[k] * 30);
+        wait = Math.max(wait, Math.min(from - 30, 360 - from) / speed);
+      }
+      const ok = !wait && fine.every(k => sign(ascendant(k === "la" ? t : gulikaTime(t), lat, lon)) === put[k]);
+      if (ok) { if (start === null) start = t; end = t; }
+      else if (start !== null) { found.push([start, end].sort((a, b) => a - b)); start = null; }
+      t += dir * Math.max(step, wait * 86400000);
+    }
+    if (start !== null && found.length < 5) found.push([start, end].sort((a, b) => a - b));
+    return found;
+  }
+  function show() {
+    const out = box("gfOut");
+    if (typeof result !== "object") return void (out.textContent = {
+      empty: T("ആദ്യം ഗ്രഹങ്ങൾ വയ്ക്കുക.", "Place the planets first."),
+      nodes: T("രാഹുവും കേതുവും നേർ എതിർ രാശികളിൽ ആയിരിക്കണം.", "Rahu and Ketu must be in opposite rashis."),
+      year: T("1800 മുതൽ 2200 വരെയുള്ള വർഷം നൽകുക.", "Enter a year from 1800 to 2200."),
+      wait: T("തിരയുന്നു…", "Searching…") }[result]);
+    if (!result) return void (out.textContent = "");
+    out.innerHTML = result.length ? result.map((x, i) => `<p data-at="${(x[0] + x[1]) / 2}" style="border:1px solid #e0a526;border-radius:8px;padding:6px"><b>${i + 1}.</b> ${fmt(x[0])}<br>→ ${fmt(x[1])}</p>`).join("") + `<small>${T("ഗ്രഹനില കാണാൻ തീയതി തൊടുക.", "Tap a date to see its planets.")}</small>`
+      : T("ഈ ഗ്രഹനില കണ്ടെത്താനായില്ല.", "This arrangement was not found.");
+  }
+  // good nakshatras (0 = Aswathi) and the house from lagna that must be empty
+  const EV = [
+    ["ഗ്രഹനില മാത്രം", "Planet positions only"],
+    ["വിവാഹം", "Marriage", [3,4,9,11,12,14,16,18,20,25,26], 7],
+    ["ഗൃഹപ്രവേശം", "House warming", [3,4,11,13,16,20,25,26], 8],
+    ["ചോറൂണ്", "First rice feeding", [0,3,4,6,7,12,13,14,16,21,22,23,26], 10],
+    ["വിദ്യാരംഭം", "Start of learning", [0,4,6,7,12,13,14,21,22,23,26], 8],
+    ["വാഹനം / വ്യാപാരം", "Vehicle / business", [0,3,4,6,7,12,13,14,16,21,22,26], 8],
+    // 5th value: 1 = avoid Jupiter or Venus combustion; 6th: 1 = skip Karkidakam, Kanni, Kumbham
+    ["തറക്കല്ലിടൽ / ഗൃഹാരംഭം", "Foundation laying", [3,4,7,11,12,13,14,16,20,21,22,23,25,26], 8, 1, 1],
+    ["കട്ടിളവെക്കൽ", "Door frame fixing", [3,4,7,11,12,13,14,16,20,21,22,23,25,26], 8, 1],
+    ["കിണർ കുഴിക്കൽ", "Well digging", [3,4,7,9,11,12,16,20,21,22,23,25,26], 8],
+    ["വിവാഹനിശ്ചയം", "Engagement", [3,4,9,11,12,14,16,18,20,25,26], 7, 1],
+    ["നാമകരണം", "Naming ceremony", [0,3,4,6,7,11,12,13,14,16,20,21,22,23,25,26], 8],
+    ["കാതുകുത്ത്", "Ear piercing", [0,4,6,7,12,13,21,22,26], 8],
+    ["ഭൂമി വാങ്ങൽ", "Buying land", [0,3,4,6,7,11,12,13,14,16,20,21,22,23,25,26], 8],
+    ["സ്വർണ്ണം വാങ്ങൽ", "Buying gold", [0,3,6,7,12,13,14,21,22,23,26], 8],
+    ["ജോലിയിൽ പ്രവേശിക്കൽ", "Joining a job", [0,3,7,12,13,16,21,26], 8],
+    ["യാത്ര", "Travel", [0,4,6,7,12,16,21,22,26], 8]];
+  let shown = 0; // the purpose of the results on screen
+  function fits(t, wd, ev) {
+    const x = limbs(t);
+    if (![1,3,4,5].includes(wd) || [3,7,8,13].includes(x.tithi % 15) || x.tithi === 29 || !EV[ev][2].includes(x.nak) ||
+        [0,5,8,9,12,14,16,18,26].includes(x.yoga) || x.karana >= 6) return false;
+    const p = positions(t), month = sign(p.su), la = sign(ascendant(t, lat, lon));
+    // Jupiter and Venus must not be combust for marriage and house warming
+    if ((ev < 3 || EV[ev][4]) && [["ju",11],["ve",10]].some(([k,d]) => Math.abs((p[k] - p.su + 540) % 360 - 180) < d)) return false;
+    if ((ev === 1 || EV[ev][5]) && [3,5,10].includes(month)) return false; // Karkidakam, Kanni, Kumbham
+    const house = (la + EV[ev][3] - 1) % 12;
+    return !["su","mo","ma","me","ju","ve","sa","ra","ke"].some(k => sign(p[k]) === house);
+  }
+  function muhurtham(dir, year, ev) {
+    const found = [];
+    let day = year ? Date.parse(`${year}-${dir > 0 ? "01-01" : "12-31"}T12:00:00+05:30`) : Date.now();
+    for (let i = 0; i < 1100 && found.length < 5; i++, day += dir * 86400000) {
+      const noon = new Date(day).setHours(12,0,0,0), rise = sunEvent(noon,-1), set = sunEvent(noon,1), wd = new Date(noon).getDay();
+      let a = null, b = null;
+      for (let t = rise; t < set; t += 600000) {
+        if ((year || t > Date.now() || dir < 0) && fits(t, wd, ev)) { if (a === null) a = t; b = t; }
+        else if (a !== null) break;
+      }
+      if (a !== null && b > a) found.push([a, b]);
+    }
+    return found;
+  }
+  // tapping a result puts its planets into the chart
+  box("gfOut").onclick = e => {
+    const d = e.target.closest("[data-at]");
+    if (!d) return;
+    const t = +d.dataset.at, p = positions(t);
+    p.la = ascendant(t, lat, lon); p.gu = ascendant(gulikaTime(t), lat, lon);
+    G.forEach(g => put[g[0]] = sign(p[g[0]]));
+    held = null; draw(); box("gfChart").scrollIntoView({ behavior: "smooth" });
+  };
+  // every word on the page, in the chosen language
+  window.gfLang = () => {
+    box("gfHelp").textContent = T("ഗ്രഹം തൊടുക, പിന്നെ രാശി തൊടുക.", "Tap a planet, then a rashi.");
+    box("gfDir").options[0].text = T("ഇനി വരുന്നത്", "Future");
+    box("gfDir").options[1].text = T("കഴിഞ്ഞത്", "Past");
+    box("gfYear").placeholder = T("വർഷം (വേണമെങ്കിൽ)", "Year (optional)");
+    box("gfDone").textContent = T("ശരി", "Done");
+    box("gfClear").textContent = T("മായ്ക്കുക", "Clear");
+    const f = box("gfFor"), was = f.value || 0;
+    f.innerHTML = EV.map((v, i) => `<option value="${i}">${T(v[0], v[1])}</option>`).join("");
+    f.value = was;
+    draw(); show();
+  };
+  box("gfFor").onchange = () => {
+    for (const k in put) delete put[k];
+    held = null; result = null; draw(); show();
+    if (+box("gfFor").value) box("gfDone").click();
+  };
+  box("gfDone").onclick = () => {
+    const year = box("gfYear").value.trim();
+    shown = +box("gfFor").value;
+    result = !shown && !Object.keys(put).length ? "empty"
+      : !shown && "ra" in put && "ke" in put && (put.ra + 6) % 12 !== put.ke ? "nodes"
+      : year && !(+year >= 1800 && +year <= 2200) ? "year" : "wait";
+    show();
+    if (result === "wait") setTimeout(() => { result = shown ? muhurtham(+box("gfDir").value, +year, shown) : find(+box("gfDir").value, +year); show();
+      const first = shown && box("gfOut").querySelector("[data-at]");
+      if (first) first.click();
+    }, 50);
+  };
+  window.gfLang();
 })();
 </script>
 <script>
