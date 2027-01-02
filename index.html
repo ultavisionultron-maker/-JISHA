@@ -5,7 +5,7 @@
 <script>
 // ---- Auto update: runs the newest downloaded copy, works offline ----
 (() => {
-  const APP_VERSION = 65; // add 1 to this number for every new update
+  const APP_VERSION = 67; // add 1 to this number for every new update
   const URL = "https://ultavisionultron-maker.github.io/-JISHA/index.html";
   const HTML = "lagnamUpdate", TRY = "lagnamUpdateTry", BAD = "lagnamUpdateBad";
   const ver = t => Number((/const APP_VERSION = (\d+);/.exec(t) || [])[1] || 0);
@@ -229,9 +229,10 @@ body.nellibg table, body.nellibg #jsam, body.nellibg #page14 div, body.nellibg #
 #noteTabs { max-height: 120px; overflow-y: auto; }
 </style>
 <style>
-/* glowing Om on the doors */
-@keyframes omGlow { 50% { filter: drop-shadow(0 0 3px #fff6c0) drop-shadow(0 0 12px #ffb300); } }
-.panel text, .lintel text { animation: omGlow 1.8s ease-in-out infinite; }
+/* glowing Om on the doors: a blurred gold copy behind the letters pulses */
+@keyframes omGlow { 50% { opacity: .35; } }
+.omHalo { animation: omGlow 1.2s ease-in-out infinite; }
+#doors .panel:first-child svg { filter: none; overflow: visible; }
 #gfChart { display: grid; grid-template: repeat(4, minmax(62px, auto)) / repeat(4, 1fr); gap: 2px; }
 #gfChart div { border: 1px solid #e0a526; background: #0d262b; font-size: 12px; padding: 2px; cursor: pointer; }
 #gfChart b { display: inline-block; background: #e0a526; color: #12343b; border-radius: 4px; padding: 3px 5px; margin: 1px; font-size: 14px; }
@@ -3242,6 +3243,8 @@ setInterval(update, 500);
   #about:not([hidden]) { display: flex; flex-direction: column; }
   #about > * { flex-shrink: 0; }
   #aboutEnd { margin-top: auto; padding-top: 24px; }
+  /* deliberately tiny: sends saved data to the new app */
+  #about #moveData { font-size: 10px; line-height: 1; padding: 2px 5px; margin: 0; min-width: 0; background: transparent; color: #f2e8cf; border: 1px solid #f2e8cf; border-radius: 3px; box-shadow: none; opacity: .35; }
 </style>
 <div id="about" hidden style="position:fixed;inset:0;z-index:40;background:#0D1117;color:#f2e8cf;padding:40px 24px;overflow:auto;text-align:center">
   <h2>തത്സമയ ലഗ്നം <span style="color:#D4AF37">JISHA</span></h2>
@@ -3262,6 +3265,7 @@ setInterval(update, 500);
     <p><button id="deacOk" style="background:#b3261e;color:#fff">ഉറപ്പിക്കുക / Confirm</button></p>
     <p id="deacMsg"></p>
   </div>
+  <p style="margin:6px 0 0"><button id="moveData" aria-label="Share saved data">⇪</button></p>
   </div>
 </div>
 <script>
@@ -3283,6 +3287,10 @@ setInterval(update, 500);
     } catch (e) {}
     if (window.FreeApp && FreeApp.cancelNotification) for (let i = 0; i < 48; i++) FreeApp.cancelNotification(5000 + i);
     location.reload();
+  };
+  $("moveData").onclick = () => {
+    const text = JSON.stringify(backupData());
+    sendFile(new Blob([text], { type: "application/json" }), `Thalsamaya_Lagnam_Backup_${new Date().toLocaleDateString("en-CA")}.json`, text);
   };
   $("aboutCall").onclick = () => open("tel:+919847661275");
   $("aboutWa").onclick = () => open("https://wa.me/919847661275");
@@ -3359,10 +3367,18 @@ setInterval(update, 500);
     // മാല across the top of the doorway
     const garland = svg("0 0 300 44", Array.from({ length: 17 }, (_, i) => flower(10 + i * 17.5, 12 + 16 * Math.abs(Math.sin(i * Math.PI / 4)), 11, i % 2 ? "fOrange" : "fRed")).join(""));
     const moon = svg("0 0 100 60", '<path fill="#ffe27a" d="M8 12C14 66 86 66 92 12C80 46 20 46 8 12Z"/>');
-    const om = svg("0 0 100 60", '<text x="50" y="44" text-anchor="middle" font-size="40" fill="#ffe27a">ഓം</text>');
+    const glowText = (id, x, y, size, words) => {
+      const t = (more, fill) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${fill}" ${more}>${words}</text>`;
+      return `<filter id="${id}" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="${size / 9}"/></filter>` +
+        `<radialGradient id="${id}_r"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff6a8" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>` +
+        `<ellipse class="omHalo" cx="${x}" cy="${y - size * .32}" rx="${size * (words.length > 3 ? 4.6 : 1.35)}" ry="${size * .85}" fill="url(#${id}_r)"/>` +
+        `<g class="omHalo" filter="url(#${id})">` + t(`stroke="#ffb300" stroke-width="${size / 4}"`, "#ffb300") + t(`stroke="#fff3a0" stroke-width="${size / 10}"`, "#fff3a0") + "</g>" +
+        t(`stroke="#8a3b00" stroke-width="${size / 14}" paint-order="stroke"`, "#fffef2");
+    };
+    const om = side => svg("0 0 100 60", glowText("omGlow_" + side, 50, 44, 40, "ഓം"));
     const lintel = svg("0 -24 240 114", '<g fill="#e0a526" stroke="#6b3d05" stroke-width="1"><path d="M100 2Q82 0 78-18Q90-8 106-8Z" fill="#fff0b8"/><path d="M94 8Q74 4 70-10Q84-8 92-2ZM91 20Q68 24 58 10Q76 14 90 10ZM93 34Q74 46 58 36Q76 36 90 24ZM98 44Q88 62 70 58Q88 52 92 38Z"/><path d="M98 46Q84 60 60 48Q50 44 52 34" fill="none" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/></g><g transform="matrix(-1 0 0 1 240 0)"><g fill="#e0a526" stroke="#6b3d05" stroke-width="1"><path d="M100 2Q82 0 78-18Q90-8 106-8Z" fill="#fff0b8"/><path d="M94 8Q74 4 70-10Q84-8 92-2ZM91 20Q68 24 58 10Q76 14 90 10ZM93 34Q74 46 58 36Q76 36 90 24ZM98 44Q88 62 70 58Q88 52 92 38Z"/><path d="M98 46Q84 60 60 48Q50 44 52 34" fill="none" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/></g></g><path d="M120-14C142-14 150 4 148 22C148 34 154 42 146 48Q134 40 120 40Q106 40 94 48C86 42 92 34 92 22C90 4 98-14 120-14Z" fill="#ffd45e" stroke="#6b3d05" stroke-width="1.5"/><path d="M96 8Q108-4 118 9M144 8Q132-4 122 9" fill="none" stroke="#6b3d05" stroke-width="4" stroke-linecap="round"/><g fill="#fff" stroke="#6b3d05" stroke-width="1.5"><circle cx="107" cy="15" r="8"/><circle cx="133" cy="15" r="8"/></g><circle cx="108" cy="15" r="3.5" fill="#2a1200"/><circle cx="132" cy="15" r="3.5" fill="#2a1200"/><path d="M120-10L124-3L120 4L116-3Z" fill="#c4260f"/><path d="M112 30Q112 20 120 24Q128 20 128 30Q120 34 112 30Z" fill="#e0a526" stroke="#6b3d05"/><path d="M97 38Q120 30 143 38L139 47Q120 40 101 47Z" fill="#7a1608"/><path d="M101 39L106 57L111 39ZM129 39L134 57L139 39ZM112 38L115 46L118 38ZM122 38L125 46L128 38Z" fill="#fffbe8"/>' +
-      '<text x="120" y="78" text-anchor="middle" font-size="28" fill="#ffe27a">ഓം നമഃ ശിവായ</text>');
-    const leaf = side => `<div class="leaf ${side}"><div class="face"><div class="panel">${om}</div><div class="panel big">${damaru}</div><div class="panel">${posy}</div>` +
+      glowText("omGlow_top", 120, 78, 28, "ഓം നമഃ ശിവായ"));
+    const leaf = side => `<div class="leaf ${side}"><div class="face"><div class="panel">${om(side)}</div><div class="panel big">${damaru}</div><div class="panel">${posy}</div>` +
       '<div class="shade"></div></div><div class="edge"></div></div>';
     stage.innerHTML = defs + `<div class="scene"><div class="stone"></div><div class="lintel">${lintel}</div><div class="step"></div>` +
       `<div class="way"><div class="glow"><i></i></div>${leaf("left")}${leaf("right")}</div><div class="garland">${garland}</div></div>`;
